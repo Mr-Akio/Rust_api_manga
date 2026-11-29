@@ -1528,38 +1528,23 @@
                 const slug = decodeURIComponent(chMatch[1]);
                 const chId = decodeURIComponent(chMatch[2]);
 
-                if (currentMangaData && currentMangaData.slug === slug) {
-                    let idx = findChapterIndexByChId(currentMangaData.chapters, chId);
+                if (!currentMangaData || currentMangaData.slug !== slug) {
+                    await openMangaBySlug(slug, false);
+                }
+                if (currentMangaData && currentMangaData.chapters && currentMangaData.chapters.length > 0) {
+                    const idx = findChapterIndexByChId(currentMangaData.chapters, chId);
                     if (idx !== -1) {
-                        // ป้องกันการรีโหลดหน้าซ้ำซ้อนถ้ากำลังอ่านตอนนี้อยู่แล้ว
                         if (currentActiveView === 'viewReader' && currentChapterIndex === idx && loadedChaptersInViewer.length > 0) {
                             return;
                         }
                         openChapter(currentMangaData.chapters[idx], idx, false);
                     } else {
-                        // ถ้าหาไม่พบจริงๆ ให้ดูประวัติเดิมที่อ่านค้างไว้ ไม่สุ่มเด้งไปตอนล่าสุด
                         const saved = getMangaExactPosition(slug);
-                        let fallbackIdx = (saved && saved.chapterIndex >= 0 && saved.chapterIndex < currentMangaData.chapters.length) 
-                            ? saved.chapterIndex 
-                            : (currentMangaData.chapters.length - 1); // ตอนแรกสุด
+                        const fallbackIdx = (saved && saved.chapterIndex >= 0 && saved.chapterIndex < currentMangaData.chapters.length)
+                            ? saved.chapterIndex
+                            : (currentMangaData.chapters.length - 1);
                         if (currentMangaData.chapters[fallbackIdx]) {
                             openChapter(currentMangaData.chapters[fallbackIdx], fallbackIdx, false);
-                        }
-                    }
-                } else {
-                    await openMangaBySlug(slug, false);
-                    if (currentMangaData && currentMangaData.chapters && currentMangaData.chapters.length > 0) {
-                        let idx = findChapterIndexByChId(currentMangaData.chapters, chId);
-                        if (idx !== -1) {
-                            openChapter(currentMangaData.chapters[idx], idx, false);
-                        } else {
-                            const saved = getMangaExactPosition(slug);
-                            let fallbackIdx = (saved && saved.chapterIndex >= 0 && saved.chapterIndex < currentMangaData.chapters.length) 
-                                ? saved.chapterIndex 
-                                : (currentMangaData.chapters.length - 1);
-                            if (currentMangaData.chapters[fallbackIdx]) {
-                                openChapter(currentMangaData.chapters[fallbackIdx], fallbackIdx, false);
-                            }
                         }
                     }
                 }
@@ -1879,11 +1864,11 @@
                 divider.setAttribute('data-chapter-index', index);
                 divider.innerHTML = `
                     <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-wt-green text-black font-extrabold text-xs sm:text-sm shadow-lg shadow-wt-green/30">
-                        <i class="fa-solid fa-bolt text-xs"></i> ${chapter.chapter_number ? `ตอนที่ ${chapter.chapter_number}` : chapter.title}
+                        <i class="fa-solid fa-bolt text-xs" aria-hidden="true"></i> ${chapter.chapter_number ? `ตอนที่ ${escapeHtml(chapter.chapter_number)}` : escapeHtml(chapter.title)}
                     </div>
-                    <h4 class="text-xs sm:text-sm font-bold text-white mt-2">${chapter.title}</h4>
+                    <h4 class="text-xs sm:text-sm font-bold text-white mt-2">${escapeHtml(chapter.title)}</h4>
                     <span class="text-[11px] text-wt-muted font-medium mt-0.5 block">
-                        <i class="fa-solid fa-arrow-down text-wt-green mr-1"></i> โหลดตอนถัดไปเรียบร้อยแล้ว เลื่อนอ่านต่อได้ทันที
+                        <i class="fa-solid fa-arrow-down text-wt-green mr-1" aria-hidden="true"></i> โหลดตอนถัดไปเรียบร้อยแล้ว เลื่อนอ่านต่อได้ทันที
                     </span>
                 `;
                 container.appendChild(divider);
@@ -3276,7 +3261,7 @@
             if (!q) return;
 
             showView('viewHome');
-            document.getElementById('homeSectionTitle').innerHTML = `<i class="fa-solid fa-magnifying-glass text-wt-green"></i> ผลการค้นหา: "<span class="text-wt-green">${q}</span>"`;
+            document.getElementById('homeSectionTitle').innerHTML = `<i class="fa-solid fa-magnifying-glass text-wt-green" aria-hidden="true"></i> ผลการค้นหา: "<span class="text-wt-green">${escapeHtml(q)}</span>"`;
             document.getElementById('homeLoading').classList.remove('hidden');
             document.getElementById('mangaGrid').innerHTML = '';
             document.getElementById('navSearchClear').classList.remove('hidden');
@@ -3505,10 +3490,10 @@
                 btn.innerHTML = `
                     <div class="flex items-center gap-2 truncate pr-2 min-w-0">
                         <span class="text-xs font-mono font-bold ${hasProgress ? 'text-emerald-400' : isRead ? 'text-zinc-500' : 'text-wt-green'} group-hover:scale-105 transition flex-shrink-0">
-                            ${ch.chapter_number || '#'}
+                            ${escapeHtml(ch.chapter_number || '#')}
                         </span>
                         <span class="text-xs font-semibold ${hasProgress ? 'text-emerald-200 group-hover:text-white' : isRead ? 'text-zinc-400' : 'text-slate-200 group-hover:text-white'} truncate">
-                            ${ch.title}
+                            ${escapeHtml(ch.title)}
                         </span>
                     </div>
                     <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
@@ -3738,10 +3723,10 @@
 
                 item.innerHTML = `
                     <div class="truncate pr-1">
-                        <span class="block truncate">${ch.chapter_number ? `ตอนที่ ${ch.chapter_number}` : ch.title}</span>
-                        ${ch.date ? `<span class="text-[9px] opacity-70 font-mono flex items-center gap-1 mt-0.5"><i class="fa-regular fa-calendar text-[8px]"></i> ${ch.date}</span>` : ''}
+                        <span class="block truncate">${ch.chapter_number ? `ตอนที่ ${escapeHtml(ch.chapter_number)}` : escapeHtml(ch.title)}</span>
+                        ${ch.date ? `<span class="text-[9px] opacity-70 font-mono flex items-center gap-1 mt-0.5"><i class="fa-regular fa-calendar text-[8px]" aria-hidden="true"></i> ${escapeHtml(ch.date)}</span>` : ''}
                     </div>
-                    ${isRead && !isCurrent ? '<i class="fa-solid fa-check text-[10px] text-wt-green flex-shrink-0"></i>' : ''}
+                    ${isRead && !isCurrent ? '<i class="fa-solid fa-check text-[10px] text-wt-green flex-shrink-0" aria-hidden="true"></i>' : ''}
                 `;
                 grid.appendChild(item);
             });
@@ -3847,17 +3832,17 @@
                 const hasPos = pos && pos.percent > 0 && pos.percent < 98;
 
                 card.innerHTML = `
-                    <img src="${item.thumbnail || 'https://via.placeholder.com/100x140'}" class="w-16 h-22 object-cover rounded-xl bg-wt-darker flex-shrink-0">
+                    <img src="${escapeHtml(item.thumbnail || 'https://via.placeholder.com/100x140')}" alt="${escapeHtml(item.title)}" class="w-16 h-22 object-cover rounded-xl bg-wt-darker flex-shrink-0">
                     <div class="flex-1 min-w-0 flex flex-col justify-between py-1">
                         <div>
-                            <h4 class="font-bold text-xs sm:text-sm text-white group-hover:text-wt-green truncate">${item.title}</h4>
-                            <p class="text-[11px] text-wt-green font-medium truncate mt-1">อ่านค้างไว้: ${item.chapterTitle}</p>
+                            <h4 class="font-bold text-xs sm:text-sm text-white group-hover:text-wt-green truncate">${escapeHtml(item.title)}</h4>
+                            <p class="text-[11px] text-wt-green font-medium truncate mt-1">อ่านค้างไว้: ${escapeHtml(item.chapterTitle)}</p>
                             ${hasPos ? `
                                 <div class="mt-1.5 flex items-center gap-2">
                                     <div class="flex-1 h-1.5 rounded-full bg-slate-800 overflow-hidden">
-                                        <div class="h-full bg-gradient-to-r from-wt-green to-emerald-400 rounded-full" style="width: ${pos.percent}%"></div>
+                                        <div class="h-full bg-gradient-to-r from-wt-green to-emerald-400 rounded-full" style="width: ${Number(pos.percent) || 0}%"></div>
                                     </div>
-                                    <span class="text-[10px] text-wt-green font-mono font-bold">${pos.percent}%</span>
+                                    <span class="text-[10px] text-wt-green font-mono font-bold">${Number(pos.percent) || 0}%</span>
                                 </div>
                             ` : ''}
                         </div>
