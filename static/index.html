@@ -1853,7 +1853,7 @@
         }
 
         // ================= 📜 CONTINUOUS ENDLESS CHAPTER SCROLL (ต่อตอนอัตโนมัติแบบเว็บจีน) =================
-        function appendChapterBlock(chapter, index, images, isSeamless = true) {
+        function appendChapterBlock(chapter, index, images, isSeamless = true, eagerUpToIndex = 2) {
             const container = document.getElementById('readerImagesContainer');
             if (!container) return;
 
@@ -1888,7 +1888,7 @@
                 img.setAttribute('id', `chapter-${index}-page-${i}`);
                 img.setAttribute('data-original-url', imgUrl);
                 img.setAttribute('data-chapter-index', index);
-                img.loading = (i < 3 && !isSeamless) ? 'eager' : 'lazy';
+                img.loading = (!isSeamless && i <= eagerUpToIndex) ? 'eager' : 'lazy';
                 
                 let retryStep = 0;
 
@@ -2363,6 +2363,16 @@
 
         // ================= 📍 EXACT READING POSITION MEMORY (จำจุดที่อ่านค้างไว้ระดับพิกเซล) =================
         let scrollPosSaveTimeout = null;
+        let isRestoringReadingPosition = false;
+        let pendingToastResumePos = null;
+        let resumeAnchorCleanup = null;
+
+        function clearActiveResumeAnchor() {
+            if (typeof resumeAnchorCleanup === 'function') {
+                resumeAnchorCleanup();
+                resumeAnchorCleanup = null;
+            }
+        }
 
         function getMangaExactPosition(slug) {
             try {
@@ -2384,6 +2394,11 @@
 
         function trackAndSaveExactScrollPosition() {
             if (currentActiveView !== 'viewReader' || !currentMangaData || currentChapterIndex < 0) return;
+            // ห้ามบันทึกทับค่าระหว่างกำลังโหลดตอน หรือกำลังวาร์ปกลับไปยังจุดเดิมที่อ่านค้างไว้
+            if (isRestoringReadingPosition || loadedChaptersInViewer.length === 0) return;
+
+            const loaderEl = document.getElementById('readerLoading');
+            if (loaderEl && !loaderEl.classList.contains('hidden')) return;
 
             // Calculate percentage relative to the CURRENT ACTIVE CHAPTER (0% - 100%)
             const percent = calculateCurrentChapterProgress(currentChapterIndex);
@@ -2401,6 +2416,12 @@
                 if (toast && !toast.classList.contains('hidden')) {
                     toast.classList.add('hidden');
                 }
+                pendingToastResumePos = null;
+            }
+
+            // ถ้า Toast "ไปที่จุดเดิม" ยังเปิดอยู่และผู้ใช้ยังไม่ได้เลื่อนอ่านจริง (อยู่แถว 0-3%) อย่าเพิ่งทับค่า 65% เดิม
+            if (pendingToastResumePos && window.scrollY <= 400 && percent <= 3) {
+                return;
             }
 
             // 3. Debounced saving (every 250ms)
@@ -2412,6 +2433,8 @@
 
         function saveCurrentPositionToStorage(percent) {
             if (currentActiveView !== 'viewReader' || !currentMangaData || currentChapterIndex < 0) return;
+            if (isRestoringReadingPosition || loadedChaptersInViewer.length === 0) return;
+
             const activeCh = currentMangaData.chapters[currentChapterIndex];
             if (!activeCh) return;
 
@@ -2464,44 +2487,131 @@
 
         function resumeReadingPosition(savedPos) {
             if (!savedPos) {
-                if (!currentMangaData) return;
-                const activeCh = currentMangaData.chapters[currentChapterIndex];
-                if (!activeCh) return;
-                savedPos = getExactChapterPosition(currentMangaData.slug, activeCh.url) || getMangaExactPosition(currentMangaData.slug);
+                if (pendingToastResumePos) {
+                    savedPos = pendingToastResumePos;
+                } else if (currentMangaData) {
+                    const activeCh = currentMangaData.chapters[currentChapterIndex];
+                    if (activeCh) {
+                        savedPos = getExactChapterPosition(currentMangaData.slug, activeCh.url);
+                    }
+                }
             }
-            if (!savedPos) return;
+            if (!savedPos) {
+                isRestoringReadingPosition = false;
+                return;
+            }
 
+            pendingToastResumePos = null;
             dismissResumeToast();
+            clearActiveResumeAnchor();
+            clearTimeout(scrollPosSaveTimeout);
+            isRestoringReadingPosition = true;
+
+            const savedPercent = Number(savedPos.percent) || 0;
+            const progressBar = document.getElementById('readerProgressBar');
+            if (progressBar && savedPercent > 0) progressBar.style.width = savedPercent + '%';
+            const percentBadge = document.getElementById('readerScrollPercentBadge');
+            if (percentBadge && savedPercent > 0) percentBadge.innerText = savedPercent + '%';
 
             // Look for target image element in DOM
             const block = document.querySelector(`.chapter-block[data-chapter-index="${savedPos.chapterIndex}"]`) || document.querySelector('.chapter-block');
-            let targetImg = null;
+            const targetPageIdx = Number(savedPos.pageIndex) || 0;
+            const targetImg = block ? block.querySelector(`img[data-page-index="${targetPageIdx}"]`) : null;
+
+            // Force eager load on images up to and around target so layout stabilizes fast
             if (block) {
-                targetImg = block.querySelector(`img[data-page-index="${savedPos.pageIndex}"]`);
+                const blockImgs = block.querySelectorAll('img.manga-page-img');
+                blockImgs.forEach((im, idx) => {
+                    if (idx <= targetPageIdx + 4 && im.loading === 'lazy') {
+                        im.loading = 'eager';
+                    }
+                });
             }
 
+            const snapToTarget = () => {
+                if (targetImg) {
+                    const imgTop = targetImg.getBoundingClientRect().top + window.scrollY;
+                    const targetScrollY = Math.max(0, imgTop - 56);
+                    window.scrollTo({ top: targetScrollY, behavior: 'instant' });
+                } else if (savedPos.scrollY > 0) {
+                    window.scrollTo({ top: savedPos.scrollY, behavior: 'instant' });
+                }
+            };
+
+            snapToTarget();
+
             if (targetImg) {
-                const imgTop = targetImg.getBoundingClientRect().top + window.scrollY;
-                const targetScrollY = Math.max(0, imgTop - 56);
-                window.scrollTo({ top: targetScrollY, behavior: 'smooth' });
-                
-                // Flash neon highlight on resumed image
                 targetImg.classList.add('ring-4', 'ring-wt-green', 'ring-offset-2', 'ring-offset-black', 'transition-all', 'duration-500');
                 setTimeout(() => {
                     targetImg.classList.remove('ring-4', 'ring-wt-green', 'ring-offset-2', 'ring-offset-black');
-                }, 1800);
-
-                showAlert(`📍 วาร์ปไปยังจุดเดิมที่อ่านค้างไว้แล้ว (ภาพที่ ${savedPos.pageIndex + 1} • ${savedPos.percent}%)`);
+                }, 2000);
+                showAlert(`📍 วาร์ปไปยังจุดเดิมที่อ่านค้างไว้แล้ว (ภาพที่ ${targetPageIdx + 1} • ${savedPercent}%)`);
             } else if (savedPos.scrollY > 0) {
-                window.scrollTo({ top: savedPos.scrollY, behavior: 'smooth' });
-                showAlert(`📍 วาร์ปไปยังจุดเดิมที่อ่านค้างไว้แล้ว (${savedPos.percent}%)`);
+                showAlert(`📍 วาร์ปไปยังจุดเดิมที่อ่านค้างไว้แล้ว (${savedPercent}%)`);
             }
+
+            // Keep target image pinned as earlier images finish decoding/resizing above it (up to 2s or until user interacts)
+            let anchorReleased = false;
+            const timers = [];
+            const onImgLoad = (e) => {
+                if (anchorReleased) return;
+                const loadedIdx = parseInt(e.target?.getAttribute?.('data-page-index') || '9999', 10);
+                if (loadedIdx <= targetPageIdx) {
+                    snapToTarget();
+                }
+            };
+            const onUserInteract = () => {
+                releaseAnchor();
+            };
+            const releaseAnchor = () => {
+                if (anchorReleased) return;
+                anchorReleased = true;
+                isRestoringReadingPosition = false;
+                timers.forEach(t => clearTimeout(t));
+                if (block) {
+                    block.querySelectorAll('img.manga-page-img').forEach(im => im.removeEventListener('load', onImgLoad));
+                }
+                window.removeEventListener('touchstart', onUserInteract);
+                window.removeEventListener('wheel', onUserInteract);
+                window.removeEventListener('pointerdown', onUserInteract);
+                resumeAnchorCleanup = null;
+            };
+
+            if (block) {
+                block.querySelectorAll('img.manga-page-img').forEach((im, idx) => {
+                    if (idx <= targetPageIdx && !(im.complete && im.naturalHeight > 0)) {
+                        im.addEventListener('load', onImgLoad);
+                    }
+                });
+            }
+            window.addEventListener('touchstart', onUserInteract, { passive: true, once: true });
+            window.addEventListener('wheel', onUserInteract, { passive: true, once: true });
+            window.addEventListener('pointerdown', onUserInteract, { passive: true, once: true });
+
+            [120, 350, 750, 1300].forEach(ms => {
+                timers.push(setTimeout(() => {
+                    if (!anchorReleased) snapToTarget();
+                }, ms));
+            });
+            timers.push(setTimeout(() => {
+                if (!anchorReleased) {
+                    snapToTarget();
+                    releaseAnchor();
+                    // Sync progress badge once layout has settled
+                    const finalPercent = calculateCurrentChapterProgress(currentChapterIndex);
+                    if (progressBar) progressBar.style.width = finalPercent + '%';
+                    if (percentBadge) percentBadge.innerText = finalPercent + '%';
+                }
+            }, 2000));
+
+            resumeAnchorCleanup = releaseAnchor;
         }
 
-        function checkAndShowResumeToast(chapter) {
+        function checkAndShowResumeToast(chapter, capturedPos = null) {
             if (!currentMangaData) return;
-            const savedPos = getExactChapterPosition(currentMangaData.slug, chapter.url);
+            const savedPos = capturedPos || getExactChapterPosition(currentMangaData.slug, chapter.url);
             if (savedPos && savedPos.percent >= 4 && savedPos.percent <= 96) {
+                pendingToastResumePos = savedPos;
                 const toast = document.getElementById('readerResumeToast');
                 const pText = document.getElementById('resumePercentText');
                 const pageText = document.getElementById('resumePageText');
@@ -2514,6 +2624,8 @@
                         if (toast) toast.classList.add('hidden');
                     }, 8000);
                 }
+            } else {
+                pendingToastResumePos = null;
             }
         }
 
@@ -2662,6 +2774,8 @@
                 document.body.classList.remove('pt-16');
                 dismissQuickResumePill();
             } else {
+                clearActiveResumeAnchor();
+                isRestoringReadingPosition = false;
                 if (mainHeader) {
                     mainHeader.classList.remove('hidden');
                     mainHeader.style.transform = 'translateY(0)';
@@ -3558,11 +3672,33 @@
 
         // ================= 4. WEBTOON READER =================
         async function openChapter(chapter, index, pushHistory = true, autoResumePosition = false) {
+            // Capture saved position BEFORE changing view or fetching so scroll events never overwrite it with 0-1%
+            clearActiveResumeAnchor();
+            clearTimeout(scrollPosSaveTimeout);
+            pendingToastResumePos = null;
+
+            const slug = currentMangaData ? currentMangaData.slug : '';
+            const mangaPos = slug ? getMangaExactPosition(slug) : null;
+            const initialSavedPos = slug
+                ? (getExactChapterPosition(slug, chapter.url) || (mangaPos && mangaPos.chapterUrl === chapter.url ? mangaPos : null))
+                : null;
+            const shouldAutoResume = Boolean(autoResumePosition && initialSavedPos && Number(initialSavedPos.percent) > 0);
+            isRestoringReadingPosition = shouldAutoResume;
+
+            const eagerUpTo = shouldAutoResume ? Math.max(2, (Number(initialSavedPos.pageIndex) || 0) + 4) : 2;
+
             currentChapterIndex = index;
             showView('viewReader');
-            if (!autoResumePosition) {
+            if (!shouldAutoResume) {
                 window.scrollTo({ top: 0, behavior: 'instant' });
             }
+
+            // Reset progress indicator accurately
+            const progressBarEl = document.getElementById('readerProgressBar');
+            const percentBadgeEl = document.getElementById('readerScrollPercentBadge');
+            const initialPct = shouldAutoResume ? (Number(initialSavedPos.percent) || 0) : 0;
+            if (progressBarEl) progressBarEl.style.width = initialPct + '%';
+            if (percentBadgeEl) percentBadgeEl.innerText = initialPct + '%';
             
             // Reset continuous scroll state
             loadedChaptersInViewer = [];
@@ -3622,23 +3758,21 @@
 
             // ⚡ Check if this chapter was already preloaded seamlessly!
             if (preloadedNextChapter && preloadedNextChapter.url === chapter.url && preloadedNextChapter.images && preloadedNextChapter.images.length > 0) {
-                appendChapterBlock(chapter, index, preloadedNextChapter.images, false);
+                appendChapterBlock(chapter, index, preloadedNextChapter.images, false, eagerUpTo);
                 loadedChaptersInViewer.push({ chapter, index, images: preloadedNextChapter.images });
                 document.getElementById('readerLoading').classList.add('hidden');
                 preloadedNextChapter = null;
 
-                if (autoResumePosition) {
-                    const savedPos = getExactChapterPosition(currentMangaData.slug, chapter.url);
-                    if (savedPos && savedPos.percent > 0) {
-                        setTimeout(() => resumeReadingPosition(savedPos), 80);
-                    }
+                if (shouldAutoResume) {
+                    requestAnimationFrame(() => resumeReadingPosition(initialSavedPos));
                 } else {
                     window.scrollTo({ top: 0, behavior: 'instant' });
-                    checkAndShowResumeToast(chapter);
+                    checkAndShowResumeToast(chapter, initialSavedPos);
                 }
                 return;
             }
 
+            let chapterLoadedOk = false;
             armServerWakeupDetector();
             try {
                 const res = await fetch(`/api/chapter?url=${encodeURIComponent(chapter.url)}`);
@@ -3647,30 +3781,25 @@
                 const data = await res.json();
                 const images = data.images || [];
 
-                appendChapterBlock(chapter, index, images, false);
+                document.getElementById('readerLoading').classList.add('hidden');
+                appendChapterBlock(chapter, index, images, false, eagerUpTo);
                 loadedChaptersInViewer.push({ chapter, index, images });
+                chapterLoadedOk = true;
 
-                if (autoResumePosition) {
-                    const savedPos = getExactChapterPosition(currentMangaData.slug, chapter.url);
-                    if (savedPos && savedPos.percent > 0) {
-                        setTimeout(() => resumeReadingPosition(savedPos), 120);
-                        setTimeout(() => {
-                            const block = document.querySelector(`.chapter-block[data-chapter-index="${savedPos.chapterIndex}"]`);
-                            const img = block ? block.querySelector(`img[data-page-index="${savedPos.pageIndex}"]`) : null;
-                            if (img && Math.abs(window.scrollY - (img.getBoundingClientRect().top + window.scrollY - 56)) > 150) {
-                                resumeReadingPosition(savedPos);
-                            }
-                        }, 550);
-                    }
+                if (shouldAutoResume) {
+                    requestAnimationFrame(() => resumeReadingPosition(initialSavedPos));
                 } else {
                     window.scrollTo({ top: 0, behavior: 'instant' });
-                    checkAndShowResumeToast(chapter);
+                    checkAndShowResumeToast(chapter, initialSavedPos);
                 }
             } catch (err) {
                 showAlert('เกิดข้อผิดพลาด: ' + err.message, true);
             } finally {
                 document.getElementById('readerLoading').classList.add('hidden');
-                if (!autoResumePosition) {
+                if (!chapterLoadedOk) {
+                    isRestoringReadingPosition = false;
+                }
+                if (!shouldAutoResume) {
                     window.scrollTo({ top: 0, behavior: 'instant' });
                 }
             }
