@@ -2,7 +2,7 @@
 <html lang="th" class="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="referrer" content="no-referrer">
     <title>KUROMANGA - อ่านการ์ตูน มังงะ มังฮวาแปลไทย อัปเดตทุกวัน</title>
     
@@ -35,7 +35,7 @@
                             card: '#181922',
                             cardHover: '#21222e',
                             border: '#2a2b38',
-                            muted: '#8e90a0'
+                            muted: '#9ca3af'
                         }
                     },
                     fontFamily: {
@@ -123,6 +123,34 @@
         .animate-spin-reverse-slow {
             animation: spinSlow 30s linear infinite reverse;
         }
+        /* Focus & Reduced Motion Accessibility + Safe Area Support */
+        :focus-visible {
+            outline: 2px solid #00dc64;
+            outline-offset: 2px;
+        }
+        .safe-pb {
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+        }
+        .safe-pt {
+            padding-top: env(safe-area-inset-top, 0px);
+        }
+        @keyframes shimmerSweep {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        .skeleton-shimmer {
+            background: linear-gradient(90deg, #181922 25%, #232533 50%, #181922 75%);
+            background-size: 200% 100%;
+            animation: shimmerSweep 1.6s ease-in-out infinite;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
     </style>
 </head>
 <body class="bg-wt-darker text-slate-100 min-h-screen flex flex-col selection:bg-wt-green selection:text-black pt-16">
@@ -150,7 +178,7 @@
     </svg>
 
     <!-- ================= 1. GNB HEADER (AUTO-HIDE ON SCROLL) ================= -->
-    <header id="mainHeader" class="fixed top-0 inset-x-0 z-40 bg-wt-dark/95 backdrop-blur-md border-b border-wt-border transition-transform duration-300 ease-in-out">
+    <header id="mainHeader" class="fixed top-0 inset-x-0 z-40 bg-wt-dark/95 backdrop-blur-md border-b border-wt-border transition-transform duration-300 ease-in-out safe-pt">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-6">
             
             <!-- Logo & Brand (KUROMANGA) -->
@@ -199,18 +227,18 @@
             </div>
 
             <!-- Header Right Actions (Mobile & Desktop) -->
-            <div class="flex items-center gap-1.5 sm:gap-2">
+            <div class="flex items-center gap-1 sm:gap-2">
                 <!-- Mobile Search Toggle -->
-                <button onclick="toggleMobileSearch()" class="sm:hidden p-2 text-wt-muted hover:text-white rounded-lg active:scale-95 transition" title="ค้นหา">
-                    <i class="fa-solid fa-magnifying-glass text-sm"></i>
+                <button onclick="toggleMobileSearch()" aria-label="เปิดช่องค้นหา" class="sm:hidden min-w-[40px] min-h-[40px] flex items-center justify-center text-wt-muted hover:text-white rounded-xl active:scale-95 transition" title="ค้นหา">
+                    <i class="fa-solid fa-magnifying-glass text-sm" aria-hidden="true"></i>
                 </button>
                 <!-- History Icon -->
-                <button onclick="showHistory()" class="p-2 text-wt-muted hover:text-white rounded-lg active:scale-95 transition" title="ประวัติการอ่าน">
-                    <i class="fa-solid fa-clock-rotate-left text-sm"></i>
+                <button onclick="showHistory()" aria-label="ประวัติการอ่าน" class="min-w-[40px] min-h-[40px] flex items-center justify-center text-wt-muted hover:text-white rounded-xl active:scale-95 transition" title="ประวัติการอ่าน">
+                    <i class="fa-solid fa-clock-rotate-left text-sm" aria-hidden="true"></i>
                 </button>
                 <!-- Install App Button (PWA) -->
-                <button id="btnInstallApp" onclick="triggerAppInstall()" class="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-semibold bg-wt-card hover:bg-wt-green hover:text-black text-wt-green border border-wt-green/40 transition flex items-center gap-1.5 shadow-sm">
-                    <i class="fa-solid fa-mobile-screen-button text-[10px]"></i> ติดตั้งแอป
+                <button id="btnInstallApp" onclick="triggerAppInstall()" class="min-h-[38px] px-3 py-1.5 rounded-full text-xs font-semibold bg-wt-card hover:bg-wt-green hover:text-black text-wt-green border border-wt-green/40 transition flex items-center gap-1.5 shadow-sm active:scale-95">
+                    <i class="fa-solid fa-mobile-screen-button text-[11px]" aria-hidden="true"></i> <span>ติดตั้งแอป</span>
                 </button>
             </div>
         </div>
@@ -218,23 +246,23 @@
         <!-- Collapsible Mobile Search Bar -->
         <div id="mobileSearchBar" class="hidden px-4 pb-3 pt-1 border-t border-wt-border/40 bg-wt-dark sm:hidden transition-all duration-300">
             <div class="relative">
-                <input id="mobileSearchInput" type="text" 
+                <input id="mobileSearchInput" type="search" aria-label="ค้นหาชื่อเรื่อง"
                     placeholder="พิมพ์ชื่อเรื่องที่ต้องการค้นหา..."
                     onkeydown="if(event.key === 'Enter') doSearch(true)"
-                    class="w-full bg-wt-card border border-wt-border rounded-full px-4 py-2 pl-9 text-xs text-white placeholder-wt-muted focus:outline-none focus:border-wt-green">
-                <span class="absolute left-3 top-2.5 text-wt-muted text-xs"><i class="fa-solid fa-magnifying-glass"></i></span>
-                <button onclick="clearSearch(true)" class="absolute right-3 top-2 text-xs text-wt-muted hover:text-white">
-                    <i class="fa-solid fa-xmark"></i>
+                    class="w-full bg-wt-card border border-wt-border rounded-full px-4 py-2.5 pl-10 pr-10 text-sm text-white placeholder-wt-muted focus:outline-none focus:border-wt-green">
+                <span class="absolute left-3.5 top-3 text-wt-muted text-xs" aria-hidden="true"><i class="fa-solid fa-magnifying-glass"></i></span>
+                <button onclick="clearSearch(true)" aria-label="ล้างคำค้นหา" class="absolute right-2 top-1.5 min-w-[32px] min-h-[32px] flex items-center justify-center text-xs text-wt-muted hover:text-white rounded-full">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
                 </button>
             </div>
         </div>
     </header>
 
     <!-- Global Alert / Toast -->
-    <div id="alertBox" class="hidden fixed bottom-6 inset-x-4 sm:inset-x-auto sm:right-6 z-50 max-w-md bg-wt-card border border-wt-border shadow-2xl p-4 rounded-2xl text-xs sm:text-sm flex items-center justify-between gap-4">
+    <div id="alertBox" role="status" aria-live="polite" class="hidden fixed bottom-6 inset-x-4 sm:inset-x-auto sm:right-6 z-[70] max-w-md bg-wt-card/95 backdrop-blur-xl border border-wt-border shadow-2xl p-3.5 sm:p-4 rounded-2xl text-xs sm:text-sm flex items-center justify-between gap-4 mb-[env(safe-area-inset-bottom,0px)]">
         <span id="alertMessage" class="text-white"></span>
-        <button onclick="hideAlert()" class="text-xs font-bold text-wt-muted hover:text-white px-2 py-1">
-            <i class="fa-solid fa-xmark"></i>
+        <button onclick="hideAlert()" aria-label="ปิดการแจ้งเตือน" class="min-w-[32px] min-h-[32px] flex items-center justify-center text-xs font-bold text-wt-muted hover:text-white rounded-lg">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
         </button>
     </div>
 
@@ -294,15 +322,15 @@
                         <p class="text-xs text-wt-muted">อัปเดตตอนใหม่ล่าสุดทุกวันตามวันในสัปดาห์</p>
                     </div>
                     <!-- Day Navigation Tabs (Scrollable on Mobile) -->
-                    <div class="flex items-center gap-1 overflow-x-auto pb-1 sm:pb-0 hide-scrollbar -mx-3 px-3 sm:mx-0 sm:px-0" id="weekdayTabs">
-                        <button onclick="filterByDay('ALL')" class="day-tab flex-shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-wt-green text-black transition">ทั้งหมด</button>
-                        <button onclick="filterByDay('จันทร์')" class="day-tab flex-shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold text-wt-muted hover:text-white hover:bg-wt-card transition">จันทร์</button>
-                        <button onclick="filterByDay('อังคาร')" class="day-tab flex-shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold text-wt-muted hover:text-white hover:bg-wt-card transition">อังคาร</button>
-                        <button onclick="filterByDay('พุธ')" class="day-tab flex-shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold text-wt-muted hover:text-white hover:bg-wt-card transition">พุธ</button>
-                        <button onclick="filterByDay('พฤหัส')" class="day-tab flex-shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold text-wt-muted hover:text-white hover:bg-wt-card transition">พฤหัส</button>
-                        <button onclick="filterByDay('ศุกร์')" class="day-tab flex-shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold text-wt-muted hover:text-white hover:bg-wt-card transition">ศุกร์</button>
-                        <button onclick="filterByDay('เสาร์')" class="day-tab flex-shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold text-wt-muted hover:text-white hover:bg-wt-card transition">เสาร์</button>
-                        <button onclick="filterByDay('อาทิตย์')" class="day-tab flex-shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold text-wt-muted hover:text-white hover:bg-wt-card transition">อาทิตย์</button>
+                    <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 hide-scrollbar -mx-3 px-3 sm:mx-0 sm:px-0" id="weekdayTabs">
+                        <button onclick="filterByDay('ALL', this)" class="day-tab flex-shrink-0 min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-semibold bg-wt-green text-black transition active:scale-95">ทั้งหมด</button>
+                        <button onclick="filterByDay('จันทร์', this)" class="day-tab flex-shrink-0 min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-semibold text-wt-muted hover:text-white hover:bg-wt-card transition active:scale-95">จันทร์</button>
+                        <button onclick="filterByDay('อังคาร', this)" class="day-tab flex-shrink-0 min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-semibold text-wt-muted hover:text-white hover:bg-wt-card transition active:scale-95">อังคาร</button>
+                        <button onclick="filterByDay('พุธ', this)" class="day-tab flex-shrink-0 min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-semibold text-wt-muted hover:text-white hover:bg-wt-card transition active:scale-95">พุธ</button>
+                        <button onclick="filterByDay('พฤหัส', this)" class="day-tab flex-shrink-0 min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-semibold text-wt-muted hover:text-white hover:bg-wt-card transition active:scale-95">พฤหัส</button>
+                        <button onclick="filterByDay('ศุกร์', this)" class="day-tab flex-shrink-0 min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-semibold text-wt-muted hover:text-white hover:bg-wt-card transition active:scale-95">ศุกร์</button>
+                        <button onclick="filterByDay('เสาร์', this)" class="day-tab flex-shrink-0 min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-semibold text-wt-muted hover:text-white hover:bg-wt-card transition active:scale-95">เสาร์</button>
+                        <button onclick="filterByDay('อาทิตย์', this)" class="day-tab flex-shrink-0 min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-semibold text-wt-muted hover:text-white hover:bg-wt-card transition active:scale-95">อาทิตย์</button>
                     </div>
                 </div>
 
@@ -340,103 +368,99 @@
                 </div>
 
                 <!-- Multi-Tag Advanced Filter Bar (กรองหลายหมวดหมู่พร้อมกัน) -->
-                <div class="bg-wt-card/80 border border-wt-border rounded-2xl p-3 sm:p-4 space-y-3 shadow-xl backdrop-blur-sm">
+                <div class="bg-wt-card/85 border border-wt-border rounded-2xl p-3 sm:p-4 space-y-3 shadow-xl backdrop-blur-sm">
                     
                     <!-- Header with Active Filters Badge & Toggle Button -->
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-2">
-                            <span class="w-7 h-7 rounded-lg bg-wt-green/10 border border-wt-green/30 flex items-center justify-center text-wt-green text-xs">
-                                <i class="fa-solid fa-filter"></i>
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-8 h-8 rounded-xl bg-wt-green/10 border border-wt-green/30 flex items-center justify-center text-wt-green text-xs flex-shrink-0" aria-hidden="true">
+                                <i class="fa-solid fa-sliders"></i>
                             </span>
-                            <div>
+                            <div class="min-w-0">
                                 <h3 class="text-xs sm:text-sm font-bold text-white flex items-center gap-2">
-                                    ตัวกรองขั้นสูง (Multi-Tag Filter)
+                                    <span>ตัวกรอง & แนวเรื่อง</span>
                                     <span id="activeFilterBadge" class="hidden text-[10px] bg-wt-green text-black font-extrabold px-2 py-0.5 rounded-full">0</span>
                                 </h3>
-                                <p class="text-[10px] text-wt-muted hidden sm:block">เลือกหลายประเภท แนวเรื่อง หรือคะแนน เพื่อค้นหาเรื่องที่ตรงใจ</p>
+                                <p class="text-[11px] text-wt-muted hidden sm:block">เลือกประเภท แนวเรื่อง คะแนน หรือจัดเรียงตามต้องการ</p>
                             </div>
                         </div>
 
                         <!-- Reset & Toggle Buttons -->
-                        <div class="flex items-center gap-2">
-                            <button id="btnResetFilters" onclick="resetAdvancedFilters()" class="hidden text-[11px] text-red-400 hover:text-red-300 font-semibold px-2.5 py-1 rounded-lg hover:bg-red-950/30 border border-red-900/30 transition flex items-center gap-1">
-                                <i class="fa-solid fa-rotate-left text-[10px]"></i> รีเซ็ต
+                        <div class="flex items-center gap-2 flex-shrink-0">
+                            <button id="btnResetFilters" onclick="resetAdvancedFilters()" class="hidden min-h-[34px] text-xs text-red-400 hover:text-red-300 font-semibold px-3 py-1 rounded-full hover:bg-red-950/30 border border-red-900/30 transition inline-flex items-center gap-1.5">
+                                <i class="fa-solid fa-rotate-left text-[10px]" aria-hidden="true"></i> <span>รีเซ็ต</span>
                             </button>
-                            <button onclick="toggleAdvancedFilterPanel()" id="btnToggleFilterPanel" class="text-xs text-slate-300 hover:text-wt-green px-2.5 py-1 rounded-lg bg-wt-dark border border-wt-border transition flex items-center gap-1.5">
-                                <span>ตัวเลือก</span>
-                                <i id="iconFilterChevron" class="fa-solid fa-chevron-down text-[10px] transition-transform duration-200"></i>
+                            <button onclick="toggleAdvancedFilterPanel()" id="btnToggleFilterPanel" aria-expanded="false" aria-controls="advancedFilterPanel" class="min-h-[36px] text-xs text-slate-200 hover:text-wt-green px-3.5 py-1.5 rounded-full bg-wt-dark border border-wt-border hover:border-wt-green/50 transition inline-flex items-center gap-2 active:scale-95">
+                                <i class="fa-solid fa-tags text-[11px] text-wt-green" aria-hidden="true"></i>
+                                <span>เลือกแนว / กรองเพิ่ม</span>
+                                <i id="iconFilterChevron" class="fa-solid fa-chevron-down text-[10px] transition-transform duration-200" aria-hidden="true"></i>
                             </button>
                         </div>
                     </div>
 
-                    <!-- Filter Options Panel -->
-                    <div id="advancedFilterPanel" class="space-y-3 pt-1 border-t border-wt-border/40">
-                        
-                        <!-- 1. ประเภทการ์ตูน (Type) -->
-                        <div>
-                            <span class="text-[11px] font-bold text-slate-300 block mb-1.5 flex items-center gap-1.5">
-                                <i class="fa-solid fa-book text-wt-green text-[10px]"></i> ประเภทการ์ตูน (Type)
-                            </span>
-                            <div class="flex flex-wrap gap-1.5" id="filterTypePills">
-                                <button onclick="toggleFilterTag('type', 'manhwa')" class="filter-tag px-3 py-1 rounded-full text-xs font-semibold bg-wt-darker text-slate-300 hover:text-white border border-wt-border transition active:scale-95 cursor-pointer" data-filter="type" data-val="manhwa">
-                                    🇰🇷 Manhwa (มังฮวาเกาหลี)
-                                </button>
-                                <button onclick="toggleFilterTag('type', 'manhua')" class="filter-tag px-3 py-1 rounded-full text-xs font-semibold bg-wt-darker text-slate-300 hover:text-white border border-wt-border transition active:scale-95 cursor-pointer" data-filter="type" data-val="manhua">
-                                    🇨🇳 Manhua (มังฮวาจีน)
-                                </button>
-                                <button onclick="toggleFilterTag('type', 'manga')" class="filter-tag px-3 py-1 rounded-full text-xs font-semibold bg-wt-darker text-slate-300 hover:text-white border border-wt-border transition active:scale-95 cursor-pointer" data-filter="type" data-val="manga">
-                                    🇯🇵 Manga (มังงะญี่ปุ่น)
-                                </button>
-                            </div>
-                        </div>
+                    <!-- Quick Always-Visible Type Strip (1-tap access on Mobile & Desktop) -->
+                    <div class="flex items-center gap-1.5 overflow-x-auto hide-scrollbar pb-0.5" id="filterTypePills">
+                        <button onclick="toggleFilterTag('type', 'manhwa')" class="filter-tag flex-shrink-0 min-h-[34px] px-3 py-1 rounded-full text-xs font-semibold bg-wt-darker text-slate-300 hover:text-white border border-wt-border transition active:scale-95 cursor-pointer inline-flex items-center gap-1.5" data-filter="type" data-val="manhwa">
+                            <span class="text-[10px] font-mono font-extrabold px-1 py-0.2 rounded bg-white/10 text-wt-green">KR</span> มังฮวาเกาหลี
+                        </button>
+                        <button onclick="toggleFilterTag('type', 'manhua')" class="filter-tag flex-shrink-0 min-h-[34px] px-3 py-1 rounded-full text-xs font-semibold bg-wt-darker text-slate-300 hover:text-white border border-wt-border transition active:scale-95 cursor-pointer inline-flex items-center gap-1.5" data-filter="type" data-val="manhua">
+                            <span class="text-[10px] font-mono font-extrabold px-1 py-0.2 rounded bg-white/10 text-amber-400">CN</span> มังฮวาจีน
+                        </button>
+                        <button onclick="toggleFilterTag('type', 'manga')" class="filter-tag flex-shrink-0 min-h-[34px] px-3 py-1 rounded-full text-xs font-semibold bg-wt-darker text-slate-300 hover:text-white border border-wt-border transition active:scale-95 cursor-pointer inline-flex items-center gap-1.5" data-filter="type" data-val="manga">
+                            <span class="text-[10px] font-mono font-extrabold px-1 py-0.2 rounded bg-white/10 text-rose-400">JP</span> มังงะญี่ปุ่น
+                        </button>
+                    </div>
 
+                    <!-- Collapsible Extended Filter Options Panel -->
+                    <div id="advancedFilterPanel" class="hidden space-y-3.5 pt-3 border-t border-wt-border/50">
+                        
                         <!-- 2. แนวเรื่องยอดฮิต (Genres) -->
                         <div>
-                            <span class="text-[11px] font-bold text-slate-300 block mb-1.5 flex items-center gap-1.5">
-                                <i class="fa-solid fa-tags text-wt-green text-[10px]"></i> แนวเรื่องยอดนิยม (Genres)
+                            <span class="text-[11px] font-bold text-slate-300 mb-2 flex items-center gap-1.5">
+                                <i class="fa-solid fa-tags text-wt-green text-[10px]" aria-hidden="true"></i> แนวเรื่องยอดนิยม (Genres)
                             </span>
                             <div class="flex flex-wrap gap-1.5" id="filterGenrePills">
-                                <button onclick="toggleFilterTag('genre', 'action')" class="filter-tag px-2.5 py-1 rounded-full text-xs font-semibold bg-wt-darker text-slate-300 hover:text-white border border-wt-border transition active:scale-95 cursor-pointer" data-filter="genre" data-val="action">
-                                    ⚔️ Action (ต่อสู้)
+                                <button onclick="toggleFilterTag('genre', 'action')" class="filter-tag px-3 py-1.5 rounded-full text-xs font-semibold bg-wt-darker text-slate-300 hover:text-white border border-wt-border transition active:scale-95 cursor-pointer inline-flex items-center gap-1.5" data-filter="genre" data-val="action">
+                                    <i class="fa-solid fa-bolt text-amber-400 text-[10px]" aria-hidden="true"></i> Action (ต่อสู้)
                                 </button>
-                                <button onclick="toggleFilterTag('genre', 'martial-arts')" class="filter-tag px-2.5 py-1 rounded-full text-xs font-semibold bg-wt-darker text-slate-300 hover:text-white border border-wt-border transition active:scale-95 cursor-pointer" data-filter="genre" data-val="martial-arts">
-                                    🥋 วรยุทธ์ / กำลังภายใน
+                                <button onclick="toggleFilterTag('genre', 'martial-arts')" class="filter-tag px-3 py-1.5 rounded-full text-xs font-semibold bg-wt-darker text-slate-300 hover:text-white border border-wt-border transition active:scale-95 cursor-pointer inline-flex items-center gap-1.5" data-filter="genre" data-val="martial-arts">
+                                    <i class="fa-solid fa-hand-fist text-orange-400 text-[10px]" aria-hidden="true"></i> วรยุทธ์ / กำลังภายใน
                                 </button>
-                                <button onclick="toggleFilterTag('genre', 'fantasy')" class="filter-tag px-2.5 py-1 rounded-full text-xs font-semibold bg-wt-darker text-slate-300 hover:text-white border border-wt-border transition active:scale-95 cursor-pointer" data-filter="genre" data-val="fantasy">
-                                    🧙 แฟนตาซี (Fantasy)
+                                <button onclick="toggleFilterTag('genre', 'fantasy')" class="filter-tag px-3 py-1.5 rounded-full text-xs font-semibold bg-wt-darker text-slate-300 hover:text-white border border-wt-border transition active:scale-95 cursor-pointer inline-flex items-center gap-1.5" data-filter="genre" data-val="fantasy">
+                                    <i class="fa-solid fa-hat-wizard text-purple-400 text-[10px]" aria-hidden="true"></i> แฟนตาซี (Fantasy)
                                 </button>
-                                <button onclick="toggleFilterTag('genre', 'reincarnation')" class="filter-tag px-2.5 py-1 rounded-full text-xs font-semibold bg-wt-darker text-slate-300 hover:text-white border border-wt-border transition active:scale-95 cursor-pointer" data-filter="genre" data-val="reincarnation">
-                                    🌀 เกิดใหม่ / ย้อนเวลา
+                                <button onclick="toggleFilterTag('genre', 'reincarnation')" class="filter-tag px-3 py-1.5 rounded-full text-xs font-semibold bg-wt-darker text-slate-300 hover:text-white border border-wt-border transition active:scale-95 cursor-pointer inline-flex items-center gap-1.5" data-filter="genre" data-val="reincarnation">
+                                    <i class="fa-solid fa-clock-rotate-left text-cyan-400 text-[10px]" aria-hidden="true"></i> เกิดใหม่ / ย้อนเวลา
                                 </button>
-                                <button onclick="toggleFilterTag('genre', 'system')" class="filter-tag px-2.5 py-1 rounded-full text-xs font-semibold bg-wt-darker text-slate-300 hover:text-white border border-wt-border transition active:scale-95 cursor-pointer" data-filter="genre" data-val="system">
-                                    🎮 ระบบ / ดันเจี้ยน
+                                <button onclick="toggleFilterTag('genre', 'system')" class="filter-tag px-3 py-1.5 rounded-full text-xs font-semibold bg-wt-darker text-slate-300 hover:text-white border border-wt-border transition active:scale-95 cursor-pointer inline-flex items-center gap-1.5" data-filter="genre" data-val="system">
+                                    <i class="fa-solid fa-gamepad text-emerald-400 text-[10px]" aria-hidden="true"></i> ระบบ / ดันเจี้ยน
                                 </button>
-                                <button onclick="toggleFilterTag('genre', 'romance')" class="filter-tag px-2.5 py-1 rounded-full text-xs font-semibold bg-wt-darker text-slate-300 hover:text-white border border-wt-border transition active:scale-95 cursor-pointer" data-filter="genre" data-val="romance">
-                                    💖 โรแมนติก (Romance)
+                                <button onclick="toggleFilterTag('genre', 'romance')" class="filter-tag px-3 py-1.5 rounded-full text-xs font-semibold bg-wt-darker text-slate-300 hover:text-white border border-wt-border transition active:scale-95 cursor-pointer inline-flex items-center gap-1.5" data-filter="genre" data-val="romance">
+                                    <i class="fa-solid fa-heart text-rose-400 text-[10px]" aria-hidden="true"></i> โรแมนติก (Romance)
                                 </button>
-                                <button onclick="toggleFilterTag('genre', 'adventure')" class="filter-tag px-2.5 py-1 rounded-full text-xs font-semibold bg-wt-darker text-slate-300 hover:text-white border border-wt-border transition active:scale-95 cursor-pointer" data-filter="genre" data-val="adventure">
-                                    🗺️ ผจญภัย (Adventure)
+                                <button onclick="toggleFilterTag('genre', 'adventure')" class="filter-tag px-3 py-1.5 rounded-full text-xs font-semibold bg-wt-darker text-slate-300 hover:text-white border border-wt-border transition active:scale-95 cursor-pointer inline-flex items-center gap-1.5" data-filter="genre" data-val="adventure">
+                                    <i class="fa-solid fa-compass text-sky-400 text-[10px]" aria-hidden="true"></i> ผจญภัย (Adventure)
                                 </button>
-                                <button onclick="toggleFilterTag('genre', 'comedy')" class="filter-tag px-2.5 py-1 rounded-full text-xs font-semibold bg-wt-darker text-slate-300 hover:text-white border border-wt-border transition active:scale-95 cursor-pointer" data-filter="genre" data-val="comedy">
-                                    🤣 ตลก (Comedy)
+                                <button onclick="toggleFilterTag('genre', 'comedy')" class="filter-tag px-3 py-1.5 rounded-full text-xs font-semibold bg-wt-darker text-slate-300 hover:text-white border border-wt-border transition active:scale-95 cursor-pointer inline-flex items-center gap-1.5" data-filter="genre" data-val="comedy">
+                                    <i class="fa-solid fa-face-laugh text-yellow-400 text-[10px]" aria-hidden="true"></i> ตลก (Comedy)
                                 </button>
-                                <button onclick="toggleFilterTag('genre', 'drama')" class="filter-tag px-2.5 py-1 rounded-full text-xs font-semibold bg-wt-darker text-slate-300 hover:text-white border border-wt-border transition active:scale-95 cursor-pointer" data-filter="genre" data-val="drama">
-                                    🎭 ดราม่า (Drama)
+                                <button onclick="toggleFilterTag('genre', 'drama')" class="filter-tag px-3 py-1.5 rounded-full text-xs font-semibold bg-wt-darker text-slate-300 hover:text-white border border-wt-border transition active:scale-95 cursor-pointer inline-flex items-center gap-1.5" data-filter="genre" data-val="drama">
+                                    <i class="fa-solid fa-masks-theater text-indigo-400 text-[10px]" aria-hidden="true"></i> ดราม่า (Drama)
                                 </button>
-                                <button onclick="toggleFilterTag('genre', 'isekai')" class="filter-tag px-2.5 py-1 rounded-full text-xs font-semibold bg-wt-darker text-slate-300 hover:text-white border border-wt-border transition active:scale-95 cursor-pointer" data-filter="genre" data-val="isekai">
-                                    🌌 ต่างโลก (Isekai)
+                                <button onclick="toggleFilterTag('genre', 'isekai')" class="filter-tag px-3 py-1.5 rounded-full text-xs font-semibold bg-wt-darker text-slate-300 hover:text-white border border-wt-border transition active:scale-95 cursor-pointer inline-flex items-center gap-1.5" data-filter="genre" data-val="isekai">
+                                    <i class="fa-solid fa-earth-asia text-teal-400 text-[10px]" aria-hidden="true"></i> ต่างโลก (Isekai)
                                 </button>
-                                <button onclick="toggleFilterTag('genre', 'sci-fi')" class="filter-tag px-2.5 py-1 rounded-full text-xs font-semibold bg-wt-darker text-slate-300 hover:text-white border border-wt-border transition active:scale-95 cursor-pointer" data-filter="genre" data-val="sci-fi">
-                                    🚀 ไซไฟ (Sci-Fi)
+                                <button onclick="toggleFilterTag('genre', 'sci-fi')" class="filter-tag px-3 py-1.5 rounded-full text-xs font-semibold bg-wt-darker text-slate-300 hover:text-white border border-wt-border transition active:scale-95 cursor-pointer inline-flex items-center gap-1.5" data-filter="genre" data-val="sci-fi">
+                                    <i class="fa-solid fa-rocket text-blue-400 text-[10px]" aria-hidden="true"></i> ไซไฟ (Sci-Fi)
                                 </button>
-                                <button onclick="toggleFilterTag('genre', 'school-life')" class="filter-tag px-2.5 py-1 rounded-full text-xs font-semibold bg-wt-darker text-slate-300 hover:text-white border border-wt-border transition active:scale-95 cursor-pointer" data-filter="genre" data-val="school-life">
-                                    🏫 โรงเรียน (School Life)
+                                <button onclick="toggleFilterTag('genre', 'school-life')" class="filter-tag px-3 py-1.5 rounded-full text-xs font-semibold bg-wt-darker text-slate-300 hover:text-white border border-wt-border transition active:scale-95 cursor-pointer inline-flex items-center gap-1.5" data-filter="genre" data-val="school-life">
+                                    <i class="fa-solid fa-graduation-cap text-lime-400 text-[10px]" aria-hidden="true"></i> โรงเรียน (School Life)
                                 </button>
-                                <button onclick="toggleFilterTag('genre', 'seinen')" class="filter-tag px-2.5 py-1 rounded-full text-xs font-semibold bg-wt-darker text-slate-300 hover:text-white border border-wt-border transition active:scale-95 cursor-pointer" data-filter="genre" data-val="seinen">
-                                    🔥 เข้มข้น (Seinen)
+                                <button onclick="toggleFilterTag('genre', 'seinen')" class="filter-tag px-3 py-1.5 rounded-full text-xs font-semibold bg-wt-darker text-slate-300 hover:text-white border border-wt-border transition active:scale-95 cursor-pointer inline-flex items-center gap-1.5" data-filter="genre" data-val="seinen">
+                                    <i class="fa-solid fa-fire text-red-400 text-[10px]" aria-hidden="true"></i> เข้มข้น (Seinen)
                                 </button>
-                                <button onclick="toggleFilterTag('genre', 'supernatural')" class="filter-tag px-2.5 py-1 rounded-full text-xs font-semibold bg-wt-darker text-slate-300 hover:text-white border border-wt-border transition active:scale-95 cursor-pointer" data-filter="genre" data-val="supernatural">
-                                    👻 เหนือธรรมชาติ (Supernatural)
+                                <button onclick="toggleFilterTag('genre', 'supernatural')" class="filter-tag px-3 py-1.5 rounded-full text-xs font-semibold bg-wt-darker text-slate-300 hover:text-white border border-wt-border transition active:scale-95 cursor-pointer inline-flex items-center gap-1.5" data-filter="genre" data-val="supernatural">
+                                    <i class="fa-solid fa-ghost text-violet-400 text-[10px]" aria-hidden="true"></i> เหนือธรรมชาติ (Supernatural)
                                 </button>
                             </div>
                         </div>
@@ -444,35 +468,35 @@
                         <!-- 3. คะแนนและการเรียงลำดับ (Rating & Sort) -->
                         <div class="flex flex-wrap items-center gap-4 pt-1">
                             <div>
-                                <span class="text-[11px] font-bold text-slate-300 block mb-1.5 flex items-center gap-1.5">
-                                    <i class="fa-solid fa-star text-amber-400 text-[10px]"></i> คะแนนรีวิว (Rating)
+                                <span class="text-[11px] font-bold text-slate-300 mb-1.5 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-star text-amber-400 text-[10px]" aria-hidden="true"></i> คะแนนรีวิว (Rating)
                                 </span>
                                 <div class="flex flex-wrap gap-1.5" id="filterRatingPills">
-                                    <button onclick="toggleFilterTag('rating', '9.5')" class="filter-tag px-2.5 py-1 rounded-full text-xs font-semibold bg-wt-darker text-slate-300 hover:text-white border border-wt-border transition active:scale-95 cursor-pointer" data-filter="rating" data-val="9.5">
-                                        ⭐ 9.5+ เท่านั้น
+                                    <button onclick="toggleFilterTag('rating', '9.5')" class="filter-tag px-3 py-1.5 rounded-full text-xs font-semibold bg-wt-darker text-slate-300 hover:text-white border border-wt-border transition active:scale-95 cursor-pointer inline-flex items-center gap-1.5" data-filter="rating" data-val="9.5">
+                                        <i class="fa-solid fa-star text-amber-400 text-[10px]" aria-hidden="true"></i> 9.5+ เท่านั้น
                                     </button>
-                                    <button onclick="toggleFilterTag('rating', '9.0')" class="filter-tag px-2.5 py-1 rounded-full text-xs font-semibold bg-wt-darker text-slate-300 hover:text-white border border-wt-border transition active:scale-95 cursor-pointer" data-filter="rating" data-val="9.0">
-                                        ⭐ 9.0+ ขึ้นไป
+                                    <button onclick="toggleFilterTag('rating', '9.0')" class="filter-tag px-3 py-1.5 rounded-full text-xs font-semibold bg-wt-darker text-slate-300 hover:text-white border border-wt-border transition active:scale-95 cursor-pointer inline-flex items-center gap-1.5" data-filter="rating" data-val="9.0">
+                                        <i class="fa-solid fa-star text-amber-400 text-[10px]" aria-hidden="true"></i> 9.0+ ขึ้นไป
                                     </button>
                                 </div>
                             </div>
 
                             <div>
-                                <span class="text-[11px] font-bold text-slate-300 block mb-1.5 flex items-center gap-1.5">
-                                    <i class="fa-solid fa-arrow-down-wide-short text-wt-green text-[10px]"></i> การเรียงลำดับ (Sort)
+                                <span class="text-[11px] font-bold text-slate-300 mb-1.5 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-arrow-down-wide-short text-wt-green text-[10px]" aria-hidden="true"></i> การเรียงลำดับ (Sort)
                                 </span>
                                 <div class="flex flex-wrap gap-1.5" id="filterSortPills">
-                                    <button onclick="setFilterSort('update')" class="filter-sort-tag px-2.5 py-1 rounded-full text-xs font-bold bg-wt-green text-black border border-wt-green transition active:scale-95 shadow-md shadow-wt-green/20 cursor-pointer" data-sort="update">
-                                        ⚡ อัปเดตล่าสุด
+                                    <button onclick="setFilterSort('update')" class="filter-sort-tag px-3 py-1.5 rounded-full text-xs font-bold bg-wt-green text-black border border-wt-green transition active:scale-95 shadow-md shadow-wt-green/20 cursor-pointer inline-flex items-center gap-1.5" data-sort="update">
+                                        <i class="fa-solid fa-bolt text-[10px]" aria-hidden="true"></i> อัปเดตล่าสุด
                                     </button>
-                                    <button onclick="setFilterSort('popular')" class="filter-sort-tag px-2.5 py-1 rounded-full text-xs font-semibold bg-wt-darker text-slate-300 hover:text-white border border-wt-border transition active:scale-95 cursor-pointer" data-sort="popular">
-                                        🔥 ยอดนิยม
+                                    <button onclick="setFilterSort('popular')" class="filter-sort-tag px-3 py-1.5 rounded-full text-xs font-semibold bg-wt-darker text-slate-300 hover:text-white border border-wt-border transition active:scale-95 cursor-pointer inline-flex items-center gap-1.5" data-sort="popular">
+                                        <i class="fa-solid fa-fire text-amber-400 text-[10px]" aria-hidden="true"></i> ยอดนิยม
                                     </button>
-                                    <button onclick="setFilterSort('title')" class="filter-sort-tag px-2.5 py-1 rounded-full text-xs font-semibold bg-wt-darker text-slate-300 hover:text-white border border-wt-border transition active:scale-95 cursor-pointer" data-sort="title">
-                                        🔤 ชื่อ A-Z
+                                    <button onclick="setFilterSort('title')" class="filter-sort-tag px-3 py-1.5 rounded-full text-xs font-semibold bg-wt-darker text-slate-300 hover:text-white border border-wt-border transition active:scale-95 cursor-pointer inline-flex items-center gap-1.5" data-sort="title">
+                                        <i class="fa-solid fa-arrow-down-a-z text-sky-400 text-[10px]" aria-hidden="true"></i> ชื่อ A-Z
                                     </button>
-                                    <button onclick="setFilterSort('latest')" class="filter-sort-tag px-2.5 py-1 rounded-full text-xs font-semibold bg-wt-darker text-slate-300 hover:text-white border border-wt-border transition active:scale-95 cursor-pointer" data-sort="latest">
-                                        🆕 เพิ่มล่าสุด
+                                    <button onclick="setFilterSort('latest')" class="filter-sort-tag px-3 py-1.5 rounded-full text-xs font-semibold bg-wt-darker text-slate-300 hover:text-white border border-wt-border transition active:scale-95 cursor-pointer inline-flex items-center gap-1.5" data-sort="latest">
+                                        <i class="fa-solid fa-sparkles text-emerald-400 text-[10px]" aria-hidden="true"></i> เพิ่มล่าสุด
                                     </button>
                                 </div>
                             </div>
@@ -483,17 +507,27 @@
                     <!-- Filter Status Bar (จำนวนเรื่องที่ตรงตามเงื่อนไข) -->
                     <div id="filterResultCountBar" class="hidden text-xs text-wt-muted pt-2 border-t border-wt-border/40 flex items-center justify-between flex-wrap gap-2">
                         <span>ผลลัพธ์ที่ตรงตามเงื่อนไข: <b id="filterMatchCount" class="text-wt-green font-bold">0</b> เรื่อง</span>
-                        <button onclick="resetAdvancedFilters()" class="text-[11px] text-red-400 hover:text-red-300 font-semibold flex items-center gap-1 cursor-pointer hover:underline">
-                            <i class="fa-solid fa-xmark text-[10px]"></i> ล้างตัวกรอง
+                        <button onclick="resetAdvancedFilters()" class="text-xs text-red-400 hover:text-red-300 font-semibold inline-flex items-center gap-1.5 cursor-pointer hover:underline">
+                            <i class="fa-solid fa-xmark text-[10px]" aria-hidden="true"></i> ล้างตัวกรอง
                         </button>
                     </div>
 
                 </div>
 
-                <!-- Loading State -->
-                <div id="homeLoading" class="py-20 text-center space-y-4">
-                    <div class="inline-block w-9 h-9 border-4 border-wt-green border-t-transparent rounded-full animate-spin"></div>
-                    <p class="text-xs sm:text-sm font-medium text-wt-muted">กำลังโหลดรายการการ์ตูนจาก KUROMANGA...</p>
+                <!-- Loading State (Shimmer Skeleton Cards for zero layout shift) -->
+                <div id="homeLoading" aria-label="กำลังโหลดรายการการ์ตูน" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2.5 sm:gap-4">
+                    <div class="rounded-xl sm:rounded-2xl overflow-hidden border border-wt-border bg-wt-card"><div class="aspect-[3/4] skeleton-shimmer"></div><div class="p-2.5 space-y-2"><div class="h-3.5 w-4/5 rounded skeleton-shimmer"></div><div class="h-2.5 w-1/2 rounded skeleton-shimmer"></div></div></div>
+                    <div class="rounded-xl sm:rounded-2xl overflow-hidden border border-wt-border bg-wt-card"><div class="aspect-[3/4] skeleton-shimmer"></div><div class="p-2.5 space-y-2"><div class="h-3.5 w-3/4 rounded skeleton-shimmer"></div><div class="h-2.5 w-1/2 rounded skeleton-shimmer"></div></div></div>
+                    <div class="rounded-xl sm:rounded-2xl overflow-hidden border border-wt-border bg-wt-card"><div class="aspect-[3/4] skeleton-shimmer"></div><div class="p-2.5 space-y-2"><div class="h-3.5 w-5/6 rounded skeleton-shimmer"></div><div class="h-2.5 w-2/5 rounded skeleton-shimmer"></div></div></div>
+                    <div class="rounded-xl sm:rounded-2xl overflow-hidden border border-wt-border bg-wt-card"><div class="aspect-[3/4] skeleton-shimmer"></div><div class="p-2.5 space-y-2"><div class="h-3.5 w-2/3 rounded skeleton-shimmer"></div><div class="h-2.5 w-1/2 rounded skeleton-shimmer"></div></div></div>
+                    <div class="hidden sm:block rounded-xl sm:rounded-2xl overflow-hidden border border-wt-border bg-wt-card"><div class="aspect-[3/4] skeleton-shimmer"></div><div class="p-2.5 space-y-2"><div class="h-3.5 w-4/5 rounded skeleton-shimmer"></div><div class="h-2.5 w-1/2 rounded skeleton-shimmer"></div></div></div>
+                    <div class="hidden sm:block rounded-xl sm:rounded-2xl overflow-hidden border border-wt-border bg-wt-card"><div class="aspect-[3/4] skeleton-shimmer"></div><div class="p-2.5 space-y-2"><div class="h-3.5 w-3/4 rounded skeleton-shimmer"></div><div class="h-2.5 w-2/5 rounded skeleton-shimmer"></div></div></div>
+                    <div class="hidden md:block rounded-xl sm:rounded-2xl overflow-hidden border border-wt-border bg-wt-card"><div class="aspect-[3/4] skeleton-shimmer"></div><div class="p-2.5 space-y-2"><div class="h-3.5 w-4/5 rounded skeleton-shimmer"></div><div class="h-2.5 w-1/2 rounded skeleton-shimmer"></div></div></div>
+                    <div class="hidden md:block rounded-xl sm:rounded-2xl overflow-hidden border border-wt-border bg-wt-card"><div class="aspect-[3/4] skeleton-shimmer"></div><div class="p-2.5 space-y-2"><div class="h-3.5 w-2/3 rounded skeleton-shimmer"></div><div class="h-2.5 w-1/2 rounded skeleton-shimmer"></div></div></div>
+                    <div class="hidden lg:block rounded-xl sm:rounded-2xl overflow-hidden border border-wt-border bg-wt-card"><div class="aspect-[3/4] skeleton-shimmer"></div><div class="p-2.5 space-y-2"><div class="h-3.5 w-5/6 rounded skeleton-shimmer"></div><div class="h-2.5 w-2/5 rounded skeleton-shimmer"></div></div></div>
+                    <div class="hidden lg:block rounded-xl sm:rounded-2xl overflow-hidden border border-wt-border bg-wt-card"><div class="aspect-[3/4] skeleton-shimmer"></div><div class="p-2.5 space-y-2"><div class="h-3.5 w-3/4 rounded skeleton-shimmer"></div><div class="h-2.5 w-1/2 rounded skeleton-shimmer"></div></div></div>
+                    <div class="hidden xl:block rounded-xl sm:rounded-2xl overflow-hidden border border-wt-border bg-wt-card"><div class="aspect-[3/4] skeleton-shimmer"></div><div class="p-2.5 space-y-2"><div class="h-3.5 w-4/5 rounded skeleton-shimmer"></div><div class="h-2.5 w-1/2 rounded skeleton-shimmer"></div></div></div>
+                    <div class="hidden xl:block rounded-xl sm:rounded-2xl overflow-hidden border border-wt-border bg-wt-card"><div class="aspect-[3/4] skeleton-shimmer"></div><div class="p-2.5 space-y-2"><div class="h-3.5 w-2/3 rounded skeleton-shimmer"></div><div class="h-2.5 w-2/5 rounded skeleton-shimmer"></div></div></div>
                 </div>
 
                 <!-- Comics Grid: 2 columns on mobile, 3-6 on larger screens -->
@@ -524,10 +558,22 @@
                 <i class="fa-solid fa-arrow-left"></i> กลับสู่หน้าหลัก
             </button>
 
-            <!-- Loading Spinner for Detail -->
-            <div id="detailLoading" class="py-20 text-center space-y-4">
-                <div class="inline-block w-9 h-9 border-4 border-wt-green border-t-transparent rounded-full animate-spin"></div>
-                <p class="text-xs sm:text-sm text-wt-muted">กำลังโหลดข้อมูลเรื่องย่อและรายการตอน...</p>
+            <!-- Loading Skeleton for Detail (zero layout shift) -->
+            <div id="detailLoading" aria-label="กำลังโหลดรายละเอียดการ์ตูน" class="rounded-2xl sm:rounded-3xl bg-wt-card border border-wt-border p-4 sm:p-8 flex flex-col sm:flex-row gap-5 sm:gap-8 items-center sm:items-start">
+                <div class="w-36 sm:w-52 aspect-[3/4] rounded-xl sm:rounded-2xl skeleton-shimmer flex-shrink-0"></div>
+                <div class="flex-1 w-full space-y-3">
+                    <div class="flex justify-center sm:justify-start gap-2">
+                        <div class="h-5 w-16 rounded-full skeleton-shimmer"></div>
+                        <div class="h-5 w-20 rounded-full skeleton-shimmer"></div>
+                    </div>
+                    <div class="h-8 w-3/4 mx-auto sm:mx-0 rounded-lg skeleton-shimmer"></div>
+                    <div class="h-4 w-1/2 mx-auto sm:mx-0 rounded skeleton-shimmer"></div>
+                    <div class="h-16 w-full rounded-xl skeleton-shimmer mt-2"></div>
+                    <div class="flex justify-center sm:justify-start gap-3 pt-2">
+                        <div class="h-10 w-32 rounded-full skeleton-shimmer"></div>
+                        <div class="h-10 w-32 rounded-full skeleton-shimmer"></div>
+                    </div>
+                </div>
             </div>
 
             <!-- Detail Content -->
@@ -649,50 +695,50 @@
         <div id="viewReader" class="hidden -mx-3 sm:mx-0">
 
             <!-- Real-time Bottom Reading Progress Bar (แถบความคืบหน้าระดับพิกเซลด้านล่างจอ) -->
-            <div id="readerProgressBar" class="fixed bottom-0 inset-x-0 h-[3.5px] bg-gradient-to-r from-wt-green via-emerald-400 to-teal-300 z-[60] transition-all duration-100 pointer-events-none shadow-[0_-2px_10px_rgba(0,220,100,0.5)]" style="width: 0%;"></div>
+            <div id="readerProgressBar" class="fixed bottom-[env(safe-area-inset-bottom,0px)] inset-x-0 h-[3.5px] bg-gradient-to-r from-wt-green via-emerald-400 to-teal-300 z-[60] transition-all duration-100 pointer-events-none shadow-[0_-2px_10px_rgba(0,220,100,0.5)]" style="width: 0%;"></div>
 
             <!-- 1. Top Floating Viewer Toolbar (Auto-hides on scroll down) -->
-            <div id="readerTopToolbar" class="fixed top-0 inset-x-0 z-50 bg-wt-darker/95 backdrop-blur-md border-b border-wt-border px-3 sm:px-6 h-14 flex items-center justify-between gap-2 shadow-2xl transition-transform duration-300 ease-in-out">
+            <div id="readerTopToolbar" class="fixed top-0 inset-x-0 z-50 bg-wt-darker/95 backdrop-blur-md border-b border-wt-border px-2.5 sm:px-6 min-h-[3.5rem] py-1.5 safe-pt flex items-center justify-between gap-2 shadow-2xl transition-transform duration-300 ease-in-out">
                 
                 <!-- Left: Back Button & Comic Title -->
-                <div class="flex items-center gap-2 sm:gap-3 min-w-0">
-                    <button onclick="backToDetail()" class="p-1.5 text-wt-muted hover:text-wt-green active:scale-95 transition" title="กลับไปหน้ารายละเอียด">
-                        <i class="fa-solid fa-arrow-left text-sm"></i>
+                <div class="flex items-center gap-1.5 sm:gap-3 min-w-0 flex-1">
+                    <button onclick="backToDetail()" aria-label="กลับไปหน้ารายละเอียด" class="min-w-[40px] min-h-[40px] flex items-center justify-center text-wt-muted hover:text-wt-green rounded-xl active:scale-95 transition flex-shrink-0" title="กลับไปหน้ารายละเอียด">
+                        <i class="fa-solid fa-arrow-left text-sm" aria-hidden="true"></i>
                     </button>
-                    <div class="truncate">
+                    <div class="truncate min-w-0">
                         <h3 id="readerComicTitle" class="text-xs text-wt-muted font-medium truncate hidden sm:block"></h3>
                         <div class="flex items-center gap-1.5 truncate">
                             <h2 id="readerChapterTitle" class="text-xs sm:text-sm font-bold text-white truncate"></h2>
-                            <span id="readerScrollPercentBadge" class="text-[10px] font-mono font-bold text-wt-green bg-wt-darker px-1.5 py-0.5 rounded border border-wt-border select-none" title="ความคืบหน้าการอ่าน">0%</span>
+                            <span id="readerScrollPercentBadge" class="text-[10px] font-mono font-bold text-wt-green bg-wt-darker px-1.5 py-0.5 rounded border border-wt-border select-none flex-shrink-0" title="ความคืบหน้าการอ่าน">0%</span>
                         </div>
                     </div>
                 </div>
 
                 <!-- Center: Episode Navigation Pill -->
-                <div class="flex items-center gap-1 sm:gap-2">
-                    <button id="btnPrevChapter" onclick="changeChapter(-1)" 
-                        class="p-1.5 sm:px-3 py-1 rounded-full bg-wt-card hover:bg-wt-cardHover text-xs font-semibold text-white border border-wt-border disabled:opacity-25 disabled:cursor-not-allowed transition" title="ตอนก่อนหน้า">
-                        <i class="fa-solid fa-chevron-left text-xs"></i>
+                <div class="flex items-center gap-1 sm:gap-2 flex-shrink-0">
+                    <button id="btnPrevChapter" onclick="changeChapter(-1)" aria-label="ตอนก่อนหน้า"
+                        class="min-w-[38px] min-h-[38px] sm:px-3 flex items-center justify-center rounded-full bg-wt-card hover:bg-wt-cardHover text-xs font-semibold text-white border border-wt-border disabled:opacity-25 disabled:cursor-not-allowed transition active:scale-95" title="ตอนก่อนหน้า">
+                        <i class="fa-solid fa-chevron-left text-xs" aria-hidden="true"></i>
                     </button>
                     
                     <!-- Episode selector drawer button -->
-                    <button onclick="toggleEpisodeDrawer()" id="btnEpisodePicker" class="px-3 py-1 rounded-full bg-wt-card hover:border-wt-green text-xs font-bold text-wt-green border border-wt-border flex items-center gap-1.5 transition">
+                    <button onclick="toggleEpisodeDrawer()" id="btnEpisodePicker" aria-label="เลือกตอนการ์ตูน" class="min-h-[38px] px-3 py-1 rounded-full bg-wt-card hover:border-wt-green text-xs font-bold text-wt-green border border-wt-border flex items-center gap-1.5 transition active:scale-95">
                         <span id="currentEpisodeBadge">#1</span>
-                        <i class="fa-solid fa-caret-down text-[10px] text-wt-muted"></i>
+                        <i class="fa-solid fa-caret-down text-[10px] text-wt-muted" aria-hidden="true"></i>
                     </button>
 
-                    <button id="btnNextChapter" onclick="changeChapter(1)" 
-                        class="p-1.5 sm:px-3 py-1 rounded-full bg-wt-card hover:bg-wt-cardHover text-xs font-semibold text-white border border-wt-border disabled:opacity-25 disabled:cursor-not-allowed transition" title="ตอนต่อไป">
-                        <i class="fa-solid fa-chevron-right text-xs"></i>
+                    <button id="btnNextChapter" onclick="changeChapter(1)" aria-label="ตอนต่อไป"
+                        class="min-w-[38px] min-h-[38px] sm:px-3 flex items-center justify-center rounded-full bg-wt-card hover:bg-wt-cardHover text-xs font-semibold text-white border border-wt-border disabled:opacity-25 disabled:cursor-not-allowed transition active:scale-95" title="ตอนต่อไป">
+                        <i class="fa-solid fa-chevron-right text-xs" aria-hidden="true"></i>
                     </button>
                 </div>
 
-                <!-- Right: Eye Comfort, Like Button & Episode Drawer Toggle -->
-                <div class="flex items-center gap-1 sm:gap-2">
-                    <!-- Eye Comfort Mode Toggle -->
-                    <div class="relative">
-                        <button onclick="toggleEyeComfortMenu()" id="btnEyeComfort" class="p-2 text-xs text-slate-300 hover:text-amber-300 active:scale-95 transition" title="โหมดถนอมสายตา">
-                            <i id="iconEyeComfort" class="fa-solid fa-moon text-xs"></i>
+                <!-- Right: Desktop Secondary Tools + Mobile Core Actions (40px+ Touch Targets) -->
+                <div class="flex items-center gap-0.5 sm:gap-1.5 flex-shrink-0">
+                    <!-- Eye Comfort Mode Toggle (Desktop top bar; Mobile uses bottom bar) -->
+                    <div class="relative hidden sm:block">
+                        <button onclick="toggleEyeComfortMenu()" id="btnEyeComfort" aria-label="โหมดถนอมสายตา" class="min-w-[40px] min-h-[40px] flex items-center justify-center text-xs text-slate-300 hover:text-amber-300 rounded-xl active:scale-95 transition" title="โหมดถนอมสายตา">
+                            <i id="iconEyeComfort" class="fa-solid fa-moon text-xs" aria-hidden="true"></i>
                         </button>
                         
                         <!-- Eye Comfort Dropdown -->
@@ -701,24 +747,24 @@
                                 โหมดถนอมสายตา
                             </div>
                             <button onclick="setEyeComfortMode('normal')" class="eye-mode-btn w-full text-left px-2.5 py-1.5 rounded-lg flex items-center justify-between text-white hover:bg-wt-darker transition">
-                                <span><i class="fa-solid fa-sun text-yellow-400 mr-1.5"></i> สีปกติ</span>
+                                <span><i class="fa-solid fa-sun text-yellow-400 mr-1.5" aria-hidden="true"></i> สีปกติ</span>
                                 <i id="checkEyeNormal" class="fa-solid fa-check text-[10px] text-wt-green"></i>
                             </button>
                             <button onclick="setEyeComfortMode('warm')" class="eye-mode-btn w-full text-left px-2.5 py-1.5 rounded-lg flex items-center justify-between text-white hover:bg-wt-darker transition">
-                                <span><i class="fa-solid fa-mug-saucer text-amber-400 mr-1.5"></i> แสงอุ่น (Warm)</span>
+                                <span><i class="fa-solid fa-mug-saucer text-amber-400 mr-1.5" aria-hidden="true"></i> แสงอุ่น (Warm)</span>
                                 <i id="checkEyeWarm" class="fa-solid fa-check text-[10px] text-wt-green hidden"></i>
                             </button>
                             <button onclick="setEyeComfortMode('dim')" class="eye-mode-btn w-full text-left px-2.5 py-1.5 rounded-lg flex items-center justify-between text-white hover:bg-wt-darker transition">
-                                <span><i class="fa-solid fa-moon text-indigo-400 mr-1.5"></i> มืดสบายตา (Dim)</span>
+                                <span><i class="fa-solid fa-moon text-indigo-400 mr-1.5" aria-hidden="true"></i> มืดสบายตา (Dim)</span>
                                 <i id="checkEyeDim" class="fa-solid fa-check text-[10px] text-wt-green hidden"></i>
                             </button>
                         </div>
                     </div>
 
-                    <!-- Image Sharpen / Upscale Filter Toggle (ฟิลเตอร์เพิ่มความคมชัดของภาพ) -->
-                    <div class="relative">
-                        <button onclick="toggleSharpenMenu()" id="btnSharpenFilter" class="p-1 sm:px-2 text-xs text-slate-300 hover:text-wt-green active:scale-95 transition rounded-lg border border-wt-border/70 bg-wt-card/60 flex items-center gap-1 shadow-sm" title="ฟิลเตอร์เพิ่มความคมชัดของภาพ (Image Sharpen)">
-                            <i class="fa-solid fa-wand-magic-sparkles text-[11px] text-wt-green"></i>
+                    <!-- Image Sharpen / Upscale Filter Toggle (Desktop top bar; Mobile uses bottom bar) -->
+                    <div class="relative hidden sm:block">
+                        <button onclick="toggleSharpenMenu()" id="btnSharpenFilter" aria-label="ฟิลเตอร์เพิ่มความคมชัดของภาพ" class="min-h-[36px] px-2.5 text-xs text-slate-300 hover:text-wt-green active:scale-95 transition rounded-lg border border-wt-border/70 bg-wt-card/60 flex items-center gap-1 shadow-sm" title="ฟิลเตอร์เพิ่มความคมชัดของภาพ (Image Sharpen)">
+                            <i class="fa-solid fa-wand-magic-sparkles text-[11px] text-wt-green" aria-hidden="true"></i>
                             <span id="labelSharpenCurrent" class="text-[10px] font-bold">HD</span>
                         </button>
                         
@@ -729,35 +775,35 @@
                                 <span class="text-wt-green font-mono font-bold text-[9px] bg-wt-green/10 px-1.5 py-0.5 rounded border border-wt-green/20">GPU FX</span>
                             </div>
                             <button onclick="setSharpenFilter('off')" class="sharpen-mode-btn w-full text-left px-2.5 py-1.5 rounded-lg flex items-center justify-between text-white hover:bg-wt-darker transition">
-                                <span><i class="fa-solid fa-ban text-slate-400 mr-1.5"></i> ปิด (ต้นฉบับ)</span>
+                                <span><i class="fa-solid fa-ban text-slate-400 mr-1.5" aria-hidden="true"></i> ปิด (ต้นฉบับ)</span>
                                 <i id="checkSharpenOff" class="fa-solid fa-check text-[10px] text-wt-green"></i>
                             </button>
                             <button onclick="setSharpenFilter('sharp')" class="sharpen-mode-btn w-full text-left px-2.5 py-1.5 rounded-lg flex items-center justify-between text-white hover:bg-wt-darker transition">
-                                <span><i class="fa-solid fa-wand-magic-sparkles text-emerald-400 mr-1.5"></i> คมชัด (Sharp)</span>
+                                <span><i class="fa-solid fa-wand-magic-sparkles text-emerald-400 mr-1.5" aria-hidden="true"></i> คมชัด (Sharp)</span>
                                 <i id="checkSharpenSharp" class="fa-solid fa-check text-[10px] text-wt-green hidden"></i>
                             </button>
                             <button onclick="setSharpenFilter('ultra')" class="sharpen-mode-btn w-full text-left px-2.5 py-1.5 rounded-lg flex items-center justify-between text-white hover:bg-wt-darker transition">
-                                <span><i class="fa-solid fa-bolt text-amber-400 mr-1.5"></i> Ultra HD (คมกริบ)</span>
+                                <span><i class="fa-solid fa-bolt text-amber-400 mr-1.5" aria-hidden="true"></i> Ultra HD (คมกริบ)</span>
                                 <i id="checkSharpenUltra" class="fa-solid fa-check text-[10px] text-wt-green hidden"></i>
                             </button>
                             <button onclick="setSharpenFilter('ink')" class="sharpen-mode-btn w-full text-left px-2.5 py-1.5 rounded-lg flex items-center justify-between text-white hover:bg-wt-darker transition">
-                                <span><i class="fa-solid fa-pen-nib text-cyan-400 mr-1.5"></i> ลายเส้นเข้ม (Ink Lines)</span>
+                                <span><i class="fa-solid fa-pen-nib text-cyan-400 mr-1.5" aria-hidden="true"></i> ลายเส้นเข้ม (Ink Lines)</span>
                                 <i id="checkSharpenInk" class="fa-solid fa-check text-[10px] text-wt-green hidden"></i>
                             </button>
                         </div>
                     </div>
 
-                    <button onclick="reloadBrokenImages()" id="btnReloadImages" class="p-2 text-xs text-slate-300 hover:text-wt-green active:scale-95 transition" title="โหลดภาพที่ค้างหรือหลุดใหม่">
-                        <i class="fa-solid fa-rotate-right"></i>
+                    <button onclick="reloadBrokenImages()" id="btnReloadImages" aria-label="โหลดภาพใหม่" class="hidden sm:flex min-w-[40px] min-h-[40px] items-center justify-center text-xs text-slate-300 hover:text-wt-green rounded-xl active:scale-95 transition" title="โหลดภาพที่ค้างหรือหลุดใหม่">
+                        <i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
                     </button>
-                    <button onclick="toggleLikeCurrentEpisode()" id="btnLikeEpisode" class="p-2 text-xs text-slate-300 hover:text-red-400 active:scale-95 transition" title="ถูกใจตอนนี้">
-                        <i class="fa-solid fa-heart"></i>
+                    <button onclick="toggleLikeCurrentEpisode()" id="btnLikeEpisode" aria-label="ถูกใจตอนนี้" class="min-w-[38px] min-h-[38px] sm:min-w-[40px] sm:min-h-[40px] flex items-center justify-center text-xs text-slate-300 hover:text-red-400 rounded-xl active:scale-95 transition" title="ถูกใจตอนนี้">
+                        <i class="fa-solid fa-heart" aria-hidden="true"></i>
                     </button>
-                    <button onclick="toggleEpisodeDrawer()" class="p-2 text-xs text-slate-300 hover:text-wt-green active:scale-95 transition" title="รายการตอนทั้งหมด">
-                        <i class="fa-solid fa-bars"></i>
+                    <button onclick="toggleEpisodeDrawer()" aria-label="รายการตอนทั้งหมด" class="min-w-[38px] min-h-[38px] sm:min-w-[40px] sm:min-h-[40px] flex items-center justify-center text-xs text-slate-300 hover:text-wt-green rounded-xl active:scale-95 transition" title="รายการตอนทั้งหมด">
+                        <i class="fa-solid fa-bars" aria-hidden="true"></i>
                     </button>
-                    <button onclick="backToDetail()" class="p-2 text-xs text-slate-300 hover:text-white active:scale-95 transition" title="ปิด">
-                        <i class="fa-solid fa-xmark"></i>
+                    <button onclick="backToDetail()" aria-label="ปิดตัวอ่าน" class="hidden sm:flex min-w-[40px] min-h-[40px] items-center justify-center text-xs text-slate-300 hover:text-white rounded-xl active:scale-95 transition" title="ปิด">
+                        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
                     </button>
                 </div>
             </div>
@@ -838,9 +884,9 @@
             </div>
 
             <!-- Floating Resume Reading Position Toast (จำจุดที่อ่านค้างไว้ระดับพิกเซล) -->
-            <div id="readerResumeToast" class="hidden fixed bottom-16 inset-x-4 max-w-sm mx-auto z-50 bg-wt-dark/95 backdrop-blur-xl border border-wt-green/60 text-white p-3 rounded-2xl shadow-2xl shadow-wt-green/20 flex items-center justify-between gap-3 animate-bounce-subtle">
+            <div id="readerResumeToast" class="hidden fixed bottom-20 inset-x-4 max-w-sm mx-auto z-50 bg-wt-dark/95 backdrop-blur-xl border border-wt-green/60 text-white p-3 rounded-2xl shadow-2xl shadow-wt-green/20 flex items-center justify-between gap-3 animate-bounce-subtle mb-[env(safe-area-inset-bottom,0px)]">
                 <div class="flex items-center gap-2.5 min-w-0">
-                    <div class="w-8 h-8 rounded-full bg-wt-green/20 border border-wt-green/40 flex items-center justify-center text-wt-green flex-shrink-0">
+                    <div class="w-8 h-8 rounded-full bg-wt-green/20 border border-wt-green/40 flex items-center justify-center text-wt-green flex-shrink-0" aria-hidden="true">
                         <i class="fa-solid fa-bookmark text-xs"></i>
                     </div>
                     <div class="truncate text-left">
@@ -849,47 +895,49 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-1.5 flex-shrink-0">
-                    <button onclick="resumeReadingPosition()" class="bg-wt-green hover:bg-wt-greenHover active:scale-95 text-black font-extrabold text-xs px-3 py-1.5 rounded-full shadow-md shadow-wt-green/20 transition flex items-center gap-1">
-                        <i class="fa-solid fa-bolt text-[10px]"></i> ไปที่จุดเดิม
+                    <button onclick="resumeReadingPosition()" class="min-h-[36px] bg-wt-green hover:bg-wt-greenHover active:scale-95 text-black font-extrabold text-xs px-3.5 py-1.5 rounded-full shadow-md shadow-wt-green/20 transition flex items-center gap-1">
+                        <i class="fa-solid fa-bolt text-[10px]" aria-hidden="true"></i> <span>ไปที่จุดเดิม</span>
                     </button>
-                    <button onclick="dismissResumeToast()" class="text-wt-muted hover:text-white p-1.5 rounded-full hover:bg-wt-card transition text-xs" title="ปิด">
-                        <i class="fa-solid fa-xmark"></i>
+                    <button onclick="dismissResumeToast()" aria-label="ปิดการแจ้งเตือนจุดอ่านค้าง" class="min-w-[36px] min-h-[36px] flex items-center justify-center text-wt-muted hover:text-white rounded-full hover:bg-wt-card transition text-xs" title="ปิด">
+                        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
                     </button>
                 </div>
             </div>
 
-            <!-- 3. Bottom Floating Quick-Bar (Auto-hides on scroll down) -->
-            <div id="readerBottomToolbar" class="fixed bottom-0 inset-x-0 z-40 bg-wt-darker/95 backdrop-blur-md border-t border-wt-border px-4 py-2.5 flex items-center justify-between max-w-lg mx-auto sm:rounded-t-2xl shadow-2xl transition-transform duration-300 ease-in-out">
-                <button onclick="changeChapter(-1)" id="btnFloatingPrev" class="px-3 py-1.5 rounded-full bg-wt-card hover:bg-wt-cardHover text-xs font-semibold text-white border border-wt-border disabled:opacity-20 transition flex items-center gap-1.5">
-                    <i class="fa-solid fa-chevron-left text-[10px]"></i> ตอนก่อน
+            <!-- 3. Bottom Floating Quick-Bar (Auto-hides on scroll down, safe-area aware) -->
+            <div id="readerBottomToolbar" class="fixed bottom-0 inset-x-0 z-40 bg-wt-darker/95 backdrop-blur-md border-t border-wt-border px-2.5 sm:px-4 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))] flex items-center justify-between gap-1 max-w-lg mx-auto sm:rounded-t-2xl shadow-2xl transition-transform duration-300 ease-in-out">
+                <button onclick="changeChapter(-1)" id="btnFloatingPrev" aria-label="ตอนก่อนหน้า" class="min-h-[40px] px-3 py-1.5 rounded-full bg-wt-card hover:bg-wt-cardHover text-xs font-semibold text-white border border-wt-border disabled:opacity-20 transition flex items-center gap-1.5 active:scale-95">
+                    <i class="fa-solid fa-chevron-left text-[10px]" aria-hidden="true"></i> <span>ตอนก่อน</span>
                 </button>
                 
-                <span id="floatingEpisodeLabel" class="text-xs font-bold text-wt-green">ตอนที่ -</span>
+                <span id="floatingEpisodeLabel" class="text-xs font-bold text-wt-green truncate max-w-[90px] sm:max-w-[120px] text-center">ตอนที่ -</span>
 
-                <button onclick="changeChapter(1)" id="btnFloatingNext" class="px-3.5 py-1.5 rounded-full bg-wt-green hover:bg-wt-greenHover text-xs font-extrabold text-black disabled:opacity-20 transition shadow-md shadow-wt-green/20 flex items-center gap-1.5">
-                    ตอนต่อไป <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                <button onclick="changeChapter(1)" id="btnFloatingNext" aria-label="ตอนต่อไป" class="min-h-[40px] px-3.5 py-1.5 rounded-full bg-wt-green hover:bg-wt-greenHover text-xs font-extrabold text-black disabled:opacity-20 transition shadow-md shadow-wt-green/20 flex items-center gap-1.5 active:scale-95">
+                    <span>ตอนต่อไป</span> <i class="fa-solid fa-chevron-right text-[10px]" aria-hidden="true"></i>
                 </button>
 
-                <button onclick="cycleEyeComfortMode()" id="btnFloatingEyeComfort" class="p-2 rounded-full text-slate-300 hover:text-amber-300 transition" title="สลับโหมดถนอมสายตา">
-                    <i class="fa-solid fa-moon text-xs"></i>
-                </button>
+                <div class="flex items-center gap-0.5">
+                    <button onclick="cycleEyeComfortMode()" id="btnFloatingEyeComfort" aria-label="สลับโหมดถนอมสายตา" class="min-w-[38px] min-h-[38px] flex items-center justify-center rounded-full text-slate-300 hover:text-amber-300 transition active:scale-95" title="สลับโหมดถนอมสายตา">
+                        <i class="fa-solid fa-moon text-xs" aria-hidden="true"></i>
+                    </button>
 
-                <button onclick="cycleSharpenFilter()" id="btnFloatingSharpen" class="p-2 rounded-full text-slate-300 hover:text-wt-green transition" title="สลับโหมดความคมชัด HD">
-                    <i class="fa-solid fa-wand-magic-sparkles text-xs"></i>
-                </button>
+                    <button onclick="cycleSharpenFilter()" id="btnFloatingSharpen" aria-label="สลับความคมชัด HD" class="min-w-[38px] min-h-[38px] flex items-center justify-center rounded-full text-slate-300 hover:text-wt-green transition active:scale-95" title="สลับโหมดความคมชัด HD">
+                        <i class="fa-solid fa-wand-magic-sparkles text-xs" aria-hidden="true"></i>
+                    </button>
 
-                <button onclick="reloadBrokenImages()" id="btnFloatingReload" class="p-2 rounded-full text-slate-300 hover:text-wt-green transition" title="โหลดภาพที่ค้างหรือหลุดใหม่">
-                    <i class="fa-solid fa-rotate-right text-xs"></i>
-                </button>
+                    <button onclick="reloadBrokenImages()" id="btnFloatingReload" aria-label="โหลดภาพที่ค้างใหม่" class="min-w-[38px] min-h-[38px] flex items-center justify-center rounded-full text-slate-300 hover:text-wt-green transition active:scale-95" title="โหลดภาพที่ค้างหรือหลุดใหม่">
+                        <i class="fa-solid fa-rotate-right text-xs" aria-hidden="true"></i>
+                    </button>
 
-                <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="p-2 rounded-full text-wt-muted hover:text-white" title="ขึ้นบนสุด">
-                    <i class="fa-solid fa-arrow-up"></i>
-                </button>
+                    <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" aria-label="เลื่อนขึ้นบนสุด" class="min-w-[38px] min-h-[38px] flex items-center justify-center rounded-full text-wt-muted hover:text-white transition active:scale-95" title="ขึ้นบนสุด">
+                        <i class="fa-solid fa-arrow-up text-xs" aria-hidden="true"></i>
+                    </button>
+                </div>
             </div>
 
-            <!-- Floating Broken Images Recovery Pill -->
-            <button id="btnFloatingFixImages" onclick="reloadBrokenImages()" class="hidden fixed bottom-16 right-4 sm:bottom-20 sm:right-6 z-50 bg-amber-500 hover:bg-amber-400 text-black font-extrabold text-xs px-4 py-2.5 rounded-full shadow-2xl flex items-center gap-2 active:scale-95 transition cursor-pointer border border-amber-300 animate-bounce">
-                <i class="fa-solid fa-rotate-right"></i>
+            <!-- Floating Broken Images Recovery Pill (Positioned clear of resume toast & bottom bar) -->
+            <button id="btnFloatingFixImages" onclick="reloadBrokenImages()" aria-label="โหลดภาพที่ไม่ขึ้นใหม่" class="hidden fixed bottom-36 right-4 sm:bottom-24 sm:right-6 z-50 bg-amber-500 hover:bg-amber-400 text-black font-extrabold text-xs px-4 py-2.5 min-h-[42px] rounded-full shadow-2xl flex items-center gap-2 active:scale-95 transition cursor-pointer border border-amber-300 mb-[env(safe-area-inset-bottom,0px)]">
+                <i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
                 <span>โหลดภาพที่ไม่ขึ้นใหม่ (<b id="brokenImagesCount">0</b>)</span>
             </button>
         </div>
@@ -898,10 +946,10 @@
         <div id="viewHistory" class="hidden space-y-6">
             <div class="flex items-center justify-between border-b border-wt-border pb-3">
                 <h2 class="text-lg sm:text-2xl font-black text-white flex items-center gap-2">
-                    <i class="fa-solid fa-clock-rotate-left text-wt-green"></i> ประวัติการอ่านล่าสุด
+                    <i class="fa-solid fa-clock-rotate-left text-wt-green" aria-hidden="true"></i> ประวัติการอ่านล่าสุด
                 </h2>
-                <button onclick="clearHistory()" class="text-xs text-red-400 hover:text-red-300 font-semibold px-3 py-1.5 rounded-full bg-red-950/40 border border-red-800/40 transition flex items-center gap-1.5">
-                    <i class="fa-solid fa-trash-can"></i> ล้างประวัติ
+                <button onclick="clearHistory()" class="min-h-[36px] text-xs text-red-400 hover:text-red-300 font-semibold px-3.5 py-1.5 rounded-full bg-red-950/40 border border-red-800/40 transition flex items-center gap-1.5 active:scale-95">
+                    <i class="fa-solid fa-trash-can" aria-hidden="true"></i> ล้างประวัติ
                 </button>
             </div>
 
@@ -911,27 +959,27 @@
         </div>
 
         <!-- Floating Home Quick-Resume Pill (การ์ด "อ่านต่อทันที" ลอยหน้าแรก) -->
-        <div id="homeQuickResumePill" class="hidden fixed bottom-6 right-4 sm:right-6 z-40 max-w-sm w-[calc(100%-2rem)] sm:w-auto bg-wt-card/95 backdrop-blur-xl border border-wt-green/60 p-2.5 sm:p-3 rounded-2xl shadow-2xl shadow-wt-green/25 flex items-center justify-between gap-3 animate-fade-in group hover:border-wt-green transition-all">
+        <div id="homeQuickResumePill" class="hidden fixed bottom-5 right-4 sm:right-6 z-40 max-w-sm w-[calc(100%-2rem)] sm:w-auto bg-wt-card/95 backdrop-blur-xl border border-wt-green/60 p-2.5 sm:p-3 rounded-2xl shadow-2xl shadow-wt-green/25 flex items-center justify-between gap-3 animate-fade-in group hover:border-wt-green transition-all mb-[env(safe-area-inset-bottom,0px)]">
             <div class="flex items-center gap-2.5 sm:gap-3 min-w-0 cursor-pointer" onclick="triggerQuickResume()">
-                <img id="quickResumeThumb" src="" alt="Thumbnail" class="w-10 h-13 sm:w-11 sm:h-14 object-cover rounded-xl border border-wt-border bg-wt-darker flex-shrink-0 shadow-md">
+                <img id="quickResumeThumb" src="" alt="Thumbnail" class="w-10 h-14 sm:w-11 sm:h-14 object-cover rounded-xl border border-wt-border bg-wt-darker flex-shrink-0 shadow-md">
                 <div class="truncate text-left">
-                    <span class="text-[9px] sm:text-[10px] text-wt-green font-bold flex items-center gap-1 uppercase tracking-wider">
-                        <i class="fa-solid fa-clock-rotate-left text-[9px]"></i> อ่านต่อล่าสุด
+                    <span class="text-[10px] text-wt-green font-bold flex items-center gap-1 uppercase tracking-wider">
+                        <i class="fa-solid fa-clock-rotate-left text-[9px]" aria-hidden="true"></i> อ่านต่อล่าสุด
                     </span>
                     <h4 id="quickResumeTitle" class="text-xs sm:text-sm font-bold text-white truncate max-w-[150px] sm:max-w-[190px]"></h4>
-                    <p class="text-[10px] sm:text-[11px] text-wt-muted truncate mt-0.5">
+                    <p class="text-[11px] text-wt-muted truncate mt-0.5">
                         <span id="quickResumeChapter" class="text-slate-300 font-medium"></span> 
-                        <span id="quickResumePercentBadge" class="ml-1 text-[9px] sm:text-[10px] font-mono font-bold text-wt-green bg-wt-green/10 px-1.5 py-0.5 rounded border border-wt-green/30">0%</span>
+                        <span id="quickResumePercentBadge" class="ml-1 text-[10px] font-mono font-bold text-wt-green bg-wt-green/10 px-1.5 py-0.5 rounded border border-wt-green/30">0%</span>
                     </p>
                 </div>
             </div>
             <div class="flex items-center gap-1.5 flex-shrink-0">
-                <button onclick="triggerQuickResume()" class="bg-gradient-to-r from-wt-green to-emerald-400 hover:brightness-110 active:scale-95 text-black font-extrabold text-xs px-3 sm:px-3.5 py-2 rounded-xl shadow-lg shadow-wt-green/25 transition flex items-center gap-1.5">
-                    <i class="fa-solid fa-play text-[10px]"></i>
-                    <span class="hidden sm:inline">อ่านต่อ</span>
+                <button onclick="triggerQuickResume()" class="min-h-[38px] bg-gradient-to-r from-wt-green to-emerald-400 hover:brightness-110 active:scale-95 text-black font-extrabold text-xs px-3.5 py-2 rounded-xl shadow-lg shadow-wt-green/25 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-play text-[10px]" aria-hidden="true"></i>
+                    <span>อ่านต่อ</span>
                 </button>
-                <button onclick="dismissQuickResumePill()" class="text-wt-muted hover:text-white p-1.5 rounded-lg hover:bg-wt-darker transition text-xs" title="ปิด">
-                    <i class="fa-solid fa-xmark"></i>
+                <button onclick="dismissQuickResumePill()" aria-label="ปิดการ์ดอ่านต่อ" class="min-w-[36px] min-h-[36px] flex items-center justify-center text-wt-muted hover:text-white rounded-lg hover:bg-wt-darker transition text-xs" title="ปิด">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
                 </button>
             </div>
         </div>
@@ -2804,10 +2852,12 @@
         function toggleAdvancedFilterPanel() {
             const panel = document.getElementById('advancedFilterPanel');
             const icon = document.getElementById('iconFilterChevron');
+            const toggleBtn = document.getElementById('btnToggleFilterPanel');
             if (!panel) return;
-            panel.classList.toggle('hidden');
+            const isHidden = panel.classList.toggle('hidden');
+            if (toggleBtn) toggleBtn.setAttribute('aria-expanded', String(!isHidden));
             if (icon) {
-                icon.style.transform = panel.classList.contains('hidden') ? 'rotate(0deg)' : 'rotate(180deg)';
+                icon.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(180deg)';
             }
         }
 
@@ -2908,11 +2958,13 @@
                 else if (cat === 'genre') isActive = advancedFilters.genres.has(val);
                 else if (cat === 'rating') isActive = (advancedFilters.rating === btn.getAttribute('data-val'));
 
+                const layoutCls = cat === 'type' ? 'flex-shrink-0 min-h-[34px] px-3 py-1' : 'px-3 py-1.5';
                 if (isActive) {
-                    btn.className = 'filter-tag px-2.5 sm:px-3 py-1 rounded-full text-xs font-bold bg-wt-green text-black border border-wt-green shadow-md shadow-wt-green/20 transition active:scale-95 cursor-pointer';
+                    btn.className = `filter-tag ${layoutCls} rounded-full text-xs font-bold bg-wt-green text-black border border-wt-green shadow-md shadow-wt-green/20 transition active:scale-95 cursor-pointer inline-flex items-center gap-1.5`;
                 } else {
-                    btn.className = 'filter-tag px-2.5 sm:px-3 py-1 rounded-full text-xs font-semibold bg-wt-darker text-slate-300 hover:text-white border border-wt-border transition active:scale-95 cursor-pointer';
+                    btn.className = `filter-tag ${layoutCls} rounded-full text-xs font-semibold bg-wt-darker text-slate-300 hover:text-white border border-wt-border transition active:scale-95 cursor-pointer inline-flex items-center gap-1.5`;
                 }
+                btn.setAttribute('aria-pressed', String(isActive));
             });
 
             // 2. Update sort buttons styling
@@ -2921,10 +2973,11 @@
                 const s = btn.getAttribute('data-sort');
                 const isSelected = (advancedFilters.sort === s);
                 if (isSelected) {
-                    btn.className = 'filter-sort-tag px-2.5 py-1 rounded-full text-xs font-bold bg-wt-green text-black border border-wt-green shadow-md shadow-wt-green/20 transition active:scale-95 cursor-pointer';
+                    btn.className = 'filter-sort-tag px-3 py-1.5 rounded-full text-xs font-bold bg-wt-green text-black border border-wt-green shadow-md shadow-wt-green/20 transition active:scale-95 cursor-pointer inline-flex items-center gap-1.5';
                 } else {
-                    btn.className = 'filter-sort-tag px-2.5 py-1 rounded-full text-xs font-semibold bg-wt-darker text-slate-300 hover:text-white border border-wt-border transition active:scale-95 cursor-pointer';
+                    btn.className = 'filter-sort-tag px-3 py-1.5 rounded-full text-xs font-semibold bg-wt-darker text-slate-300 hover:text-white border border-wt-border transition active:scale-95 cursor-pointer inline-flex items-center gap-1.5';
                 }
+                btn.setAttribute('aria-pressed', String(isSelected));
             });
 
             // 3. Count active filter conditions
@@ -2977,7 +3030,7 @@
                     const tagNames = [];
                     if (advancedFilters.types.size > 0) {
                         const t = Array.from(advancedFilters.types)[0];
-                        const tLabel = t === 'manhwa' ? '🇰🇷 มังฮวาเกาหลี (Manhwa)' : t === 'manhua' ? '🇨🇳 มังฮวาจีน (Manhua)' : '🇯🇵 มังงะญี่ปุ่น (Manga)';
+                        const tLabel = t === 'manhwa' ? 'มังฮวาเกาหลี (KR)' : t === 'manhua' ? 'มังฮวาจีน (CN)' : 'มังงะญี่ปุ่น (JP)';
                         tagNames.push(tLabel);
                     }
                     if (advancedFilters.genres.size > 0) {
@@ -3077,36 +3130,39 @@
 
             top5.forEach((item, idx) => {
                 const card = document.createElement('div');
-                card.className = 'group bg-wt-card hover:bg-wt-cardHover rounded-xl sm:rounded-2xl overflow-hidden border border-wt-border hover:border-wt-green/60 transition duration-300 cursor-pointer flex flex-col shadow-lg hover:-translate-y-1';
+                card.className = 'group bg-wt-card hover:bg-wt-cardHover rounded-xl sm:rounded-2xl overflow-hidden border border-wt-border hover:border-wt-green/60 transition duration-200 cursor-pointer flex flex-col shadow-lg';
+                card.setAttribute('role', 'button');
+                card.setAttribute('tabindex', '0');
                 card.onclick = () => openMangaBySlug(item.slug || item.url);
+                card.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openMangaBySlug(item.slug || item.url); } };
 
                 card.innerHTML = `
                     <div class="relative aspect-[3/4] bg-wt-darker overflow-hidden">
                         <img src="${item.thumbnail || 'https://via.placeholder.com/300x400'}" 
-                             alt="${item.title}" loading="lazy"
+                             alt="${escapeHtml(item.title)}" loading="lazy"
                              class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
-                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent pointer-events-none"></div>
                         
                         <!-- Rank Badge -->
                         <span class="absolute top-2 left-2 sm:top-2.5 sm:left-2.5 w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-lg font-black text-xs sm:text-sm ${idx < 3 ? 'bg-wt-green text-black shadow-lg shadow-wt-green/40' : 'bg-wt-dark/90 text-white border border-wt-border'}">
                             ${idx + 1}
                         </span>
 
-                        <span class="absolute top-2 right-2 sm:top-2.5 sm:right-2.5 text-[9px] sm:text-[10px] font-bold bg-black/70 text-yellow-400 px-1.5 sm:px-2 py-0.5 rounded-full backdrop-blur-md flex items-center gap-1">
-                            <i class="fa-solid fa-star text-amber-400 text-[8px]"></i> ${item.rating || '9.5'}
+                        <span class="absolute top-2 right-2 sm:top-2.5 sm:right-2.5 text-[10px] font-bold bg-black/75 text-yellow-400 px-2 py-0.5 rounded-full backdrop-blur-md flex items-center gap-1 border border-white/10">
+                            <i class="fa-solid fa-star text-amber-400 text-[9px]" aria-hidden="true"></i> ${item.rating || '9.5'}
                         </span>
 
                         ${item.latest_chapter ? `
-                            <span class="absolute bottom-2 inset-x-2 text-[9px] sm:text-[10px] font-medium bg-black/80 text-wt-green px-2 py-0.5 rounded truncate flex items-center gap-1">
-                                <i class="fa-solid fa-bolt text-[8px] text-amber-400"></i> ${item.latest_chapter}
+                            <span class="absolute bottom-2 inset-x-2 text-[10px] font-semibold bg-black/85 text-wt-green px-2 py-1 rounded-lg truncate flex items-center gap-1 border border-white/10">
+                                <i class="fa-solid fa-bolt text-[9px] text-amber-400" aria-hidden="true"></i> ${escapeHtml(item.latest_chapter)}
                             </span>
                         ` : ''}
                     </div>
-                    <div class="p-2 sm:p-3">
-                        <h3 class="font-bold text-xs sm:text-sm text-white group-hover:text-wt-green transition line-clamp-1" title="${item.title}">
-                            ${item.title}
+                    <div class="p-2.5 sm:p-3">
+                        <h3 class="font-bold text-xs sm:text-sm text-white group-hover:text-wt-green transition line-clamp-1" title="${escapeHtml(item.title)}">
+                            ${escapeHtml(item.title)}
                         </h3>
-                        <p class="text-[10px] sm:text-[11px] text-wt-muted mt-0.5">${item.type || 'Webtoon'}</p>
+                        <p class="text-[11px] text-wt-muted mt-0.5">${escapeHtml(item.type || 'Webtoon')}</p>
                     </div>
                 `;
                 container.appendChild(card);
@@ -3128,34 +3184,41 @@
 
             displayItems.slice(0, 12).forEach(item => {
                 const card = document.createElement('div');
-                card.className = 'group bg-wt-card hover:bg-wt-cardHover rounded-xl overflow-hidden border border-wt-border hover:border-wt-green/50 transition cursor-pointer flex flex-col shadow-md hover:-translate-y-1';
+                card.className = 'group bg-wt-card hover:bg-wt-cardHover rounded-xl overflow-hidden border border-wt-border hover:border-wt-green/50 transition duration-200 cursor-pointer flex flex-col shadow-md';
+                card.setAttribute('role', 'button');
+                card.setAttribute('tabindex', '0');
                 card.onclick = () => openMangaBySlug(item.slug || item.url);
+                card.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openMangaBySlug(item.slug || item.url); } };
 
                 card.innerHTML = `
                     <div class="relative aspect-[3/4] bg-wt-darker overflow-hidden">
                         <img src="${item.thumbnail || 'https://via.placeholder.com/300x400'}" 
-                             alt="${item.title}" loading="lazy"
+                             alt="${escapeHtml(item.title)}" loading="lazy"
                              class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
-                        <span class="absolute top-1.5 left-1.5 text-[8px] sm:text-[9px] font-extrabold bg-wt-green text-black px-1.5 py-0.5 rounded">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent pointer-events-none"></div>
+                        <span class="absolute top-1.5 left-1.5 text-[9px] font-extrabold bg-wt-green text-black px-1.5 py-0.5 rounded">
                             UP
                         </span>
                     </div>
                     <div class="p-2 sm:p-2.5">
-                        <h4 class="font-bold text-[11px] sm:text-xs text-white group-hover:text-wt-green transition line-clamp-1" title="${item.title}">
-                            ${item.title}
+                        <h4 class="font-bold text-xs text-white group-hover:text-wt-green transition line-clamp-1" title="${escapeHtml(item.title)}">
+                            ${escapeHtml(item.title)}
                         </h4>
-                        <span class="text-[9px] sm:text-[10px] text-wt-muted truncate block mt-0.5">${item.latest_chapter || 'ตอนล่าสุด'}</span>
+                        <span class="text-[10px] sm:text-[11px] text-wt-muted truncate block mt-0.5">${escapeHtml(item.latest_chapter || 'ตอนล่าสุด')}</span>
                     </div>
                 `;
                 container.appendChild(card);
             });
         }
 
-        function filterByDay(day) {
+        function filterByDay(day, btnEl) {
             document.querySelectorAll('.day-tab').forEach(b => {
-                b.className = 'day-tab flex-shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold text-wt-muted hover:text-white hover:bg-wt-card transition';
+                b.className = 'day-tab flex-shrink-0 min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-semibold text-wt-muted hover:text-white hover:bg-wt-card transition active:scale-95';
             });
-            event.target.className = 'day-tab flex-shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-wt-green text-black transition';
+            const activeBtn = btnEl || (window.event && window.event.currentTarget);
+            if (activeBtn) {
+                activeBtn.className = 'day-tab flex-shrink-0 min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-semibold bg-wt-green text-black transition active:scale-95';
+            }
             populateDailyComics(allMangaItems, day);
         }
 
@@ -3170,31 +3233,35 @@
 
             items.forEach(item => {
                 const card = document.createElement('div');
-                card.className = 'group bg-wt-card hover:bg-wt-cardHover rounded-xl sm:rounded-2xl overflow-hidden border border-wt-border hover:border-wt-green/50 transition duration-300 cursor-pointer flex flex-col shadow-lg hover:-translate-y-1';
+                card.className = 'group bg-wt-card hover:bg-wt-cardHover rounded-xl sm:rounded-2xl overflow-hidden border border-wt-border hover:border-wt-green/50 transition duration-200 cursor-pointer flex flex-col shadow-lg';
+                card.setAttribute('role', 'button');
+                card.setAttribute('tabindex', '0');
                 card.onclick = () => openMangaBySlug(item.slug || item.url);
+                card.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openMangaBySlug(item.slug || item.url); } };
 
                 card.innerHTML = `
                     <div class="relative aspect-[3/4] bg-wt-darker overflow-hidden">
                         <img src="${item.thumbnail || 'https://via.placeholder.com/300x400'}" 
-                             alt="${item.title}" loading="lazy"
+                             alt="${escapeHtml(item.title)}" loading="lazy"
                              class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
-                        <span class="absolute top-1.5 left-1.5 sm:top-2 sm:left-2 text-[8px] sm:text-[9px] font-extrabold bg-wt-green text-black px-1.5 py-0.5 rounded uppercase">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent pointer-events-none"></div>
+                        <span class="absolute top-1.5 left-1.5 sm:top-2 sm:left-2 text-[9px] font-extrabold bg-wt-green text-black px-1.5 py-0.5 rounded uppercase">
                             UP
                         </span>
                         ${item.rating ? `
-                            <span class="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 text-[9px] sm:text-[10px] font-bold bg-black/70 text-yellow-400 px-1.5 sm:px-2 py-0.5 rounded-full backdrop-blur-sm flex items-center gap-1">
-                                <i class="fa-solid fa-star text-amber-400 text-[8px]"></i> ${item.rating}
+                            <span class="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 text-[10px] font-bold bg-black/75 text-yellow-400 px-2 py-0.5 rounded-full backdrop-blur-sm flex items-center gap-1 border border-white/10">
+                                <i class="fa-solid fa-star text-amber-400 text-[9px]" aria-hidden="true"></i> ${item.rating}
                             </span>
                         ` : ''}
                         ${item.latest_chapter ? `
-                            <div class="absolute bottom-1.5 inset-x-1.5 sm:bottom-2 sm:inset-x-2 bg-black/85 backdrop-blur-sm px-2 py-0.5 sm:py-1 rounded text-[9px] sm:text-[10px] text-slate-200 truncate border border-white/5 flex items-center gap-1">
-                                <i class="fa-solid fa-bolt text-[8px] text-amber-400"></i> ${item.latest_chapter}
+                            <div class="absolute bottom-1.5 inset-x-1.5 sm:bottom-2 sm:inset-x-2 bg-black/85 backdrop-blur-sm px-2 py-1 rounded-lg text-[10px] text-slate-100 font-medium truncate border border-white/10 flex items-center gap-1">
+                                <i class="fa-solid fa-bolt text-[9px] text-amber-400" aria-hidden="true"></i> ${escapeHtml(item.latest_chapter)}
                             </div>
                         ` : ''}
                     </div>
-                    <div class="p-2 sm:p-3 flex-1 flex flex-col justify-between">
-                        <h3 class="font-bold text-[11px] sm:text-xs md:text-sm text-white group-hover:text-wt-green transition line-clamp-2" title="${item.title}">
-                            ${item.title}
+                    <div class="p-2.5 sm:p-3 flex-1 flex flex-col justify-between min-h-[3.25rem]">
+                        <h3 class="font-bold text-xs md:text-sm text-white group-hover:text-wt-green transition line-clamp-2 leading-snug" title="${escapeHtml(item.title)}">
+                            ${escapeHtml(item.title)}
                         </h3>
                     </div>
                 `;
