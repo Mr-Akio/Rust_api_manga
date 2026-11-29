@@ -2,7 +2,7 @@
 <html lang="th" class="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="referrer" content="no-referrer">
     <title>KUROMANGA - อ่านการ์ตูน มังงะ มังฮวาแปลไทย อัปเดตทุกวัน</title>
     
@@ -11,7 +11,7 @@
     <meta name="theme-color" content="#0a0a0d">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <meta name="apple-mobile-web-app-title" content="KUROMANGA">
     <link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
     <link rel="icon" type="image/png" href="/static/favicon.png">
@@ -178,7 +178,7 @@
     </svg>
 
     <!-- ================= 1. GNB HEADER (AUTO-HIDE ON SCROLL) ================= -->
-    <header id="mainHeader" class="fixed top-0 inset-x-0 z-40 bg-wt-dark/95 backdrop-blur-md border-b border-wt-border transition-transform duration-300 ease-in-out safe-pt">
+    <header id="mainHeader" class="fixed top-0 inset-x-0 z-40 bg-wt-dark/95 backdrop-blur-md border-b border-wt-border transition-transform duration-300 ease-in-out">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-6">
             
             <!-- Logo & Brand (KUROMANGA) -->
@@ -695,14 +695,14 @@
         <div id="viewReader" class="hidden -mx-3 sm:mx-0">
 
             <!-- Real-time Bottom Reading Progress Bar (แถบความคืบหน้าระดับพิกเซลด้านล่างจอ) -->
-            <div id="readerProgressBar" class="fixed bottom-[env(safe-area-inset-bottom,0px)] inset-x-0 h-[3.5px] bg-gradient-to-r from-wt-green via-emerald-400 to-teal-300 z-[60] transition-all duration-100 pointer-events-none shadow-[0_-2px_10px_rgba(0,220,100,0.5)]" style="width: 0%;"></div>
+            <div id="readerProgressBar" class="fixed bottom-0 inset-x-0 h-[3.5px] bg-gradient-to-r from-wt-green via-emerald-400 to-teal-300 z-[60] transition-all duration-100 pointer-events-none shadow-[0_-2px_10px_rgba(0,220,100,0.5)]" style="width: 0%;"></div>
 
             <!-- 1. Top Floating Viewer Toolbar (Auto-hides on scroll down) -->
-            <div id="readerTopToolbar" class="fixed top-0 inset-x-0 z-50 bg-wt-darker/95 backdrop-blur-md border-b border-wt-border px-2.5 sm:px-6 min-h-[3.5rem] py-1.5 safe-pt flex items-center justify-between gap-2 shadow-2xl transition-transform duration-300 ease-in-out">
+            <div id="readerTopToolbar" class="fixed top-0 inset-x-0 z-50 bg-wt-darker/95 backdrop-blur-md border-b border-wt-border px-2 sm:px-6 h-14 flex items-center justify-between gap-1.5 sm:gap-2 shadow-2xl transition-transform duration-300 ease-in-out">
                 
                 <!-- Left: Back Button & Comic Title -->
-                <div class="flex items-center gap-1.5 sm:gap-3 min-w-0 flex-1">
-                    <button onclick="backToDetail()" aria-label="กลับไปหน้ารายละเอียด" class="min-w-[40px] min-h-[40px] flex items-center justify-center text-wt-muted hover:text-wt-green rounded-xl active:scale-95 transition flex-shrink-0" title="กลับไปหน้ารายละเอียด">
+                <div class="flex items-center gap-1 sm:gap-3 min-w-0">
+                    <button onclick="backToDetail()" aria-label="กลับไปหน้ารายละเอียด" class="p-1.5 sm:p-2 text-wt-muted hover:text-wt-green active:scale-95 transition flex-shrink-0" title="กลับไปหน้ารายละเอียด">
                         <i class="fa-solid fa-arrow-left text-sm" aria-hidden="true"></i>
                     </button>
                     <div class="truncate min-w-0">
@@ -717,27 +717,27 @@
                 <!-- Center: Episode Navigation Pill -->
                 <div class="flex items-center gap-1 sm:gap-2 flex-shrink-0">
                     <button id="btnPrevChapter" onclick="changeChapter(-1)" aria-label="ตอนก่อนหน้า"
-                        class="min-w-[38px] min-h-[38px] sm:px-3 flex items-center justify-center rounded-full bg-wt-card hover:bg-wt-cardHover text-xs font-semibold text-white border border-wt-border disabled:opacity-25 disabled:cursor-not-allowed transition active:scale-95" title="ตอนก่อนหน้า">
+                        class="p-1.5 sm:px-3 py-1 rounded-full bg-wt-card hover:bg-wt-cardHover text-xs font-semibold text-white border border-wt-border disabled:opacity-25 disabled:cursor-not-allowed transition active:scale-95" title="ตอนก่อนหน้า">
                         <i class="fa-solid fa-chevron-left text-xs" aria-hidden="true"></i>
                     </button>
                     
                     <!-- Episode selector drawer button -->
-                    <button onclick="toggleEpisodeDrawer()" id="btnEpisodePicker" aria-label="เลือกตอนการ์ตูน" class="min-h-[38px] px-3 py-1 rounded-full bg-wt-card hover:border-wt-green text-xs font-bold text-wt-green border border-wt-border flex items-center gap-1.5 transition active:scale-95">
+                    <button onclick="toggleEpisodeDrawer()" id="btnEpisodePicker" aria-label="เลือกตอนการ์ตูน" class="px-2.5 sm:px-3 py-1 rounded-full bg-wt-card hover:border-wt-green text-xs font-bold text-wt-green border border-wt-border flex items-center gap-1 sm:gap-1.5 transition active:scale-95 whitespace-nowrap">
                         <span id="currentEpisodeBadge">#1</span>
                         <i class="fa-solid fa-caret-down text-[10px] text-wt-muted" aria-hidden="true"></i>
                     </button>
 
                     <button id="btnNextChapter" onclick="changeChapter(1)" aria-label="ตอนต่อไป"
-                        class="min-w-[38px] min-h-[38px] sm:px-3 flex items-center justify-center rounded-full bg-wt-card hover:bg-wt-cardHover text-xs font-semibold text-white border border-wt-border disabled:opacity-25 disabled:cursor-not-allowed transition active:scale-95" title="ตอนต่อไป">
+                        class="p-1.5 sm:px-3 py-1 rounded-full bg-wt-card hover:bg-wt-cardHover text-xs font-semibold text-white border border-wt-border disabled:opacity-25 disabled:cursor-not-allowed transition active:scale-95" title="ตอนต่อไป">
                         <i class="fa-solid fa-chevron-right text-xs" aria-hidden="true"></i>
                     </button>
                 </div>
 
-                <!-- Right: Desktop Secondary Tools + Mobile Core Actions (40px+ Touch Targets) -->
+                <!-- Right: Eye Comfort, Sharpen, Reload, Like, Drawer & Close -->
                 <div class="flex items-center gap-0.5 sm:gap-1.5 flex-shrink-0">
-                    <!-- Eye Comfort Mode Toggle (Desktop top bar; Mobile uses bottom bar) -->
-                    <div class="relative hidden sm:block">
-                        <button onclick="toggleEyeComfortMenu()" id="btnEyeComfort" aria-label="โหมดถนอมสายตา" class="min-w-[40px] min-h-[40px] flex items-center justify-center text-xs text-slate-300 hover:text-amber-300 rounded-xl active:scale-95 transition" title="โหมดถนอมสายตา">
+                    <!-- Eye Comfort Mode Toggle -->
+                    <div class="relative">
+                        <button onclick="toggleEyeComfortMenu()" id="btnEyeComfort" aria-label="โหมดถนอมสายตา" class="p-1.5 sm:p-2 text-xs text-slate-300 hover:text-amber-300 active:scale-95 transition" title="โหมดถนอมสายตา">
                             <i id="iconEyeComfort" class="fa-solid fa-moon text-xs" aria-hidden="true"></i>
                         </button>
                         
@@ -761,9 +761,9 @@
                         </div>
                     </div>
 
-                    <!-- Image Sharpen / Upscale Filter Toggle (Desktop top bar; Mobile uses bottom bar) -->
-                    <div class="relative hidden sm:block">
-                        <button onclick="toggleSharpenMenu()" id="btnSharpenFilter" aria-label="ฟิลเตอร์เพิ่มความคมชัดของภาพ" class="min-h-[36px] px-2.5 text-xs text-slate-300 hover:text-wt-green active:scale-95 transition rounded-lg border border-wt-border/70 bg-wt-card/60 flex items-center gap-1 shadow-sm" title="ฟิลเตอร์เพิ่มความคมชัดของภาพ (Image Sharpen)">
+                    <!-- Image Sharpen / Upscale Filter Toggle -->
+                    <div class="relative">
+                        <button onclick="toggleSharpenMenu()" id="btnSharpenFilter" aria-label="ฟิลเตอร์เพิ่มความคมชัดของภาพ" class="p-1 sm:px-2 text-xs text-slate-300 hover:text-wt-green active:scale-95 transition rounded-lg border border-wt-border/70 bg-wt-card/60 flex items-center gap-1 shadow-sm" title="ฟิลเตอร์เพิ่มความคมชัดของภาพ (Image Sharpen)">
                             <i class="fa-solid fa-wand-magic-sparkles text-[11px] text-wt-green" aria-hidden="true"></i>
                             <span id="labelSharpenCurrent" class="text-[10px] font-bold">HD</span>
                         </button>
@@ -793,16 +793,16 @@
                         </div>
                     </div>
 
-                    <button onclick="reloadBrokenImages()" id="btnReloadImages" aria-label="โหลดภาพใหม่" class="hidden sm:flex min-w-[40px] min-h-[40px] items-center justify-center text-xs text-slate-300 hover:text-wt-green rounded-xl active:scale-95 transition" title="โหลดภาพที่ค้างหรือหลุดใหม่">
+                    <button onclick="reloadBrokenImages()" id="btnReloadImages" aria-label="โหลดภาพใหม่" class="p-1.5 sm:p-2 text-xs text-slate-300 hover:text-wt-green active:scale-95 transition" title="โหลดภาพที่ค้างหรือหลุดใหม่">
                         <i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
                     </button>
-                    <button onclick="toggleLikeCurrentEpisode()" id="btnLikeEpisode" aria-label="ถูกใจตอนนี้" class="min-w-[38px] min-h-[38px] sm:min-w-[40px] sm:min-h-[40px] flex items-center justify-center text-xs text-slate-300 hover:text-red-400 rounded-xl active:scale-95 transition" title="ถูกใจตอนนี้">
+                    <button onclick="toggleLikeCurrentEpisode()" id="btnLikeEpisode" aria-label="ถูกใจตอนนี้" class="p-1.5 sm:p-2 text-xs text-slate-300 hover:text-red-400 active:scale-95 transition" title="ถูกใจตอนนี้">
                         <i class="fa-solid fa-heart" aria-hidden="true"></i>
                     </button>
-                    <button onclick="toggleEpisodeDrawer()" aria-label="รายการตอนทั้งหมด" class="min-w-[38px] min-h-[38px] sm:min-w-[40px] sm:min-h-[40px] flex items-center justify-center text-xs text-slate-300 hover:text-wt-green rounded-xl active:scale-95 transition" title="รายการตอนทั้งหมด">
+                    <button onclick="toggleEpisodeDrawer()" aria-label="รายการตอนทั้งหมด" class="p-1.5 sm:p-2 text-xs text-slate-300 hover:text-wt-green active:scale-95 transition" title="รายการตอนทั้งหมด">
                         <i class="fa-solid fa-bars" aria-hidden="true"></i>
                     </button>
-                    <button onclick="backToDetail()" aria-label="ปิดตัวอ่าน" class="hidden sm:flex min-w-[40px] min-h-[40px] items-center justify-center text-xs text-slate-300 hover:text-white rounded-xl active:scale-95 transition" title="ปิด">
+                    <button onclick="backToDetail()" aria-label="ปิดตัวอ่าน" class="p-1.5 sm:p-2 text-xs text-slate-300 hover:text-white active:scale-95 transition" title="ปิด">
                         <i class="fa-solid fa-xmark" aria-hidden="true"></i>
                     </button>
                 </div>
@@ -904,32 +904,32 @@
                 </div>
             </div>
 
-            <!-- 3. Bottom Floating Quick-Bar (Auto-hides on scroll down, safe-area aware) -->
-            <div id="readerBottomToolbar" class="fixed bottom-0 inset-x-0 z-40 bg-wt-darker/95 backdrop-blur-md border-t border-wt-border px-2.5 sm:px-4 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))] flex items-center justify-between gap-1 max-w-lg mx-auto sm:rounded-t-2xl shadow-2xl transition-transform duration-300 ease-in-out">
-                <button onclick="changeChapter(-1)" id="btnFloatingPrev" aria-label="ตอนก่อนหน้า" class="min-h-[40px] px-3 py-1.5 rounded-full bg-wt-card hover:bg-wt-cardHover text-xs font-semibold text-white border border-wt-border disabled:opacity-20 transition flex items-center gap-1.5 active:scale-95">
+            <!-- 3. Bottom Floating Quick-Bar (Auto-hides on scroll down) -->
+            <div id="readerBottomToolbar" class="fixed bottom-0 inset-x-0 z-40 bg-wt-darker/95 backdrop-blur-md border-t border-wt-border px-2.5 sm:px-4 py-2.5 flex items-center justify-between gap-1 max-w-lg mx-auto sm:rounded-t-2xl shadow-2xl transition-transform duration-300 ease-in-out">
+                <button onclick="changeChapter(-1)" id="btnFloatingPrev" aria-label="ตอนก่อนหน้า" class="whitespace-nowrap flex-shrink-0 px-2.5 sm:px-3 py-1.5 rounded-full bg-wt-card hover:bg-wt-cardHover text-[11px] sm:text-xs font-semibold text-white border border-wt-border disabled:opacity-20 transition flex items-center gap-1 active:scale-95">
                     <i class="fa-solid fa-chevron-left text-[10px]" aria-hidden="true"></i> <span>ตอนก่อน</span>
                 </button>
                 
-                <span id="floatingEpisodeLabel" class="text-xs font-bold text-wt-green truncate max-w-[90px] sm:max-w-[120px] text-center">ตอนที่ -</span>
+                <span id="floatingEpisodeLabel" class="whitespace-nowrap truncate text-[11px] sm:text-xs font-bold text-wt-green px-1">ตอนที่ -</span>
 
-                <button onclick="changeChapter(1)" id="btnFloatingNext" aria-label="ตอนต่อไป" class="min-h-[40px] px-3.5 py-1.5 rounded-full bg-wt-green hover:bg-wt-greenHover text-xs font-extrabold text-black disabled:opacity-20 transition shadow-md shadow-wt-green/20 flex items-center gap-1.5 active:scale-95">
+                <button onclick="changeChapter(1)" id="btnFloatingNext" aria-label="ตอนต่อไป" class="whitespace-nowrap flex-shrink-0 px-3 sm:px-3.5 py-1.5 rounded-full bg-wt-green hover:bg-wt-greenHover text-[11px] sm:text-xs font-extrabold text-black disabled:opacity-20 transition shadow-md shadow-wt-green/20 flex items-center gap-1 active:scale-95">
                     <span>ตอนต่อไป</span> <i class="fa-solid fa-chevron-right text-[10px]" aria-hidden="true"></i>
                 </button>
 
-                <div class="flex items-center gap-0.5">
-                    <button onclick="cycleEyeComfortMode()" id="btnFloatingEyeComfort" aria-label="สลับโหมดถนอมสายตา" class="min-w-[38px] min-h-[38px] flex items-center justify-center rounded-full text-slate-300 hover:text-amber-300 transition active:scale-95" title="สลับโหมดถนอมสายตา">
+                <div class="flex items-center gap-0.5 flex-shrink-0">
+                    <button onclick="cycleEyeComfortMode()" id="btnFloatingEyeComfort" aria-label="สลับโหมดถนอมสายตา" class="p-1.5 sm:p-2 rounded-full text-slate-300 hover:text-amber-300 transition active:scale-95" title="สลับโหมดถนอมสายตา">
                         <i class="fa-solid fa-moon text-xs" aria-hidden="true"></i>
                     </button>
 
-                    <button onclick="cycleSharpenFilter()" id="btnFloatingSharpen" aria-label="สลับความคมชัด HD" class="min-w-[38px] min-h-[38px] flex items-center justify-center rounded-full text-slate-300 hover:text-wt-green transition active:scale-95" title="สลับโหมดความคมชัด HD">
+                    <button onclick="cycleSharpenFilter()" id="btnFloatingSharpen" aria-label="สลับความคมชัด HD" class="p-1.5 sm:p-2 rounded-full text-slate-300 hover:text-wt-green transition active:scale-95" title="สลับโหมดความคมชัด HD">
                         <i class="fa-solid fa-wand-magic-sparkles text-xs" aria-hidden="true"></i>
                     </button>
 
-                    <button onclick="reloadBrokenImages()" id="btnFloatingReload" aria-label="โหลดภาพที่ค้างใหม่" class="min-w-[38px] min-h-[38px] flex items-center justify-center rounded-full text-slate-300 hover:text-wt-green transition active:scale-95" title="โหลดภาพที่ค้างหรือหลุดใหม่">
+                    <button onclick="reloadBrokenImages()" id="btnFloatingReload" aria-label="โหลดภาพที่ค้างใหม่" class="p-1.5 sm:p-2 rounded-full text-slate-300 hover:text-wt-green transition active:scale-95" title="โหลดภาพที่ค้างหรือหลุดใหม่">
                         <i class="fa-solid fa-rotate-right text-xs" aria-hidden="true"></i>
                     </button>
 
-                    <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" aria-label="เลื่อนขึ้นบนสุด" class="min-w-[38px] min-h-[38px] flex items-center justify-center rounded-full text-wt-muted hover:text-white transition active:scale-95" title="ขึ้นบนสุด">
+                    <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" aria-label="เลื่อนขึ้นบนสุด" class="p-1.5 sm:p-2 rounded-full text-wt-muted hover:text-white transition active:scale-95" title="ขึ้นบนสุด">
                         <i class="fa-solid fa-arrow-up text-xs" aria-hidden="true"></i>
                     </button>
                 </div>
